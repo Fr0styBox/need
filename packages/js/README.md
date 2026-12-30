@@ -1,6 +1,8 @@
 # Need
 
-**Ask for a result, not an API.**
+**Ask for a result, not an API.** · [Try it in your browser](https://uniqueopensource.github.io/need/)
+
+[![CI](https://github.com/uniqueopensource/need/actions/workflows/ci.yml/badge.svg)](https://github.com/uniqueopensource/need/actions/workflows/ci.yml)
 
 ```js
 import need from "needkit";
@@ -17,7 +19,7 @@ You say what you need. A settings file says who does it: Slack or Telegram, Rese
 Try that yourself, with no account and no key:
 
 ```sh
-npx needkit demo
+npx github:uniqueopensource/need demo
 ```
 
 ## Why
@@ -56,7 +58,7 @@ try {
 ## Start
 
 ```sh
-npm install needkit        # or: pip install needkit
+npm install github:uniqueopensource/need
 npx needkit init message.send email.send
 npx needkit doctor            # shows which keys are missing
 ```
@@ -81,6 +83,10 @@ npx needkit doctor            # shows which keys are missing
 
 Python is the same:
 
+```sh
+pip install "needkit @ git+https://github.com/uniqueopensource/need#subdirectory=packages/python"
+```
+
 ```python
 from needkit import need, aneed
 
@@ -97,7 +103,7 @@ npx needkit plan payment.link amount=50000 currency=INR description="Order 12"
 ## For AI agents
 
 ```json
-{ "mcpServers": { "need": { "command": "npx", "args": ["-y", "needkit", "mcp"], "cwd": "/path/to/your/project" } } }
+{ "mcpServers": { "need": { "command": "npx", "args": ["-y", "github:uniqueopensource/need", "mcp"], "cwd": "/path/to/your/project" } } }
 ```
 
 The agent gets one short tool for each job you set up, not hundreds of endpoints. Tools that move money stay off unless you add `--allow-money`. When a result is unclear, the tool tells the agent not to try again. The server speaks MCP 2026-07-28 and the older versions.

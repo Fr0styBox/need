@@ -1,10 +1,25 @@
-# Runs when you push a tag such as v1.0.0. Set up trusted publishing on npm and PyPI first, so no token is stored.
+# Runs when you push a tag such as v1.0.0. It always makes a GitHub release with both packages.
+# npm and PyPI wait until trusted publishing is set up there. Then add the repository variables
+# PUBLISH_NPM=true and PUBLISH_PYPI=true under Settings > Secrets and variables > Actions.
 name: Release
 on:
   push: { tags: ["v*"] }
 permissions: { contents: read }
 jobs:
+  github:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: (cd packages/js && npm test && npm pack --pack-destination ../..) && pip install build && python -m build packages/python
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ${{ contains(github.ref_name, '-') && '--prerelease' || '' }} needkit-*.tgz packages/python/dist/*
+        env: { GH_TOKEN: "${{ github.token }}" }
   npm:
+    if: vars.PUBLISH_NPM == 'true'
     runs-on: ubuntu-latest
     environment: release
     permissions: { contents: read, id-token: write }
@@ -15,6 +30,7 @@ jobs:
       - run: npm test && npm publish --access public --tag ${{ contains(github.ref_name, '-') && 'next' || 'latest' }}
         working-directory: packages/js
   pypi:
+    if: vars.PUBLISH_PYPI == 'true'
     runs-on: ubuntu-latest
     environment: release
     permissions: { contents: read, id-token: write }

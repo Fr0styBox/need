@@ -20,7 +20,7 @@ button{font:600 16px Inter,sans-serif;min-height:44px;cursor:pointer}:focus-visi
 .hero pre{background:#0b2ba3;padding:20px;color:#fff}.hero pre i{font-style:normal;color:#b9c8ff}@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="top band"><div class="in">
-<nav class="nav"><b>Need</b><a href="#try">Try it</a><a href="#jobs">What it does</a><a href="#start">Start</a><a href="https://github.com/uniqueopensource">uniqueoss</a></nav>
+<nav class="nav"><b>Need</b><a href="#try">Try it</a><a href="#jobs">What it does</a><a href="#start">Start</a><a href="https://github.com/uniqueopensource/need">GitHub</a></nav>
 <div class="hero"><div><h1>Ask for a result, not an API</h1><p>Your code says what it needs. One settings file says who does it. If that service is down, Need knows when it is safe to try another, and when it is not.</p></div>
 <pre><i>// Slack or Telegram? Stripe or Razorpay?
 // Your code does not care.</i>
@@ -58,13 +58,13 @@ await need("message.send", {
 
 <style>.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:28px}.steps pre{background:#0b2ba3;padding:18px;margin-top:10px}.steps>div{min-width:0}@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}.foot{margin-top:40px;display:flex;flex-wrap:wrap;gap:8px 24px}</style>
 <section class="band top" id="start"><div class="in"><h2>Start</h2><div class="steps">
-<div><h3>Watch the demo, with no account</h3><pre>npx needkit demo</pre></div><div><h3>Use it in your project</h3><pre>npm install needkit
+<div><h3>Watch the demo, with no account</h3><pre>npx github:uniqueopensource/need demo</pre></div><div><h3>Use it in your project</h3><pre>npm install github:uniqueopensource/need
 npx needkit init message.send
 npx needkit doctor</pre></div>
-<div><h3>Python</h3><pre>pip install needkit
+<div><h3>Python</h3><pre>pip install "needkit @ git+https://github.com/uniqueopensource/need#subdirectory=packages/python"
 
 from needkit import need
-need("message.send", {"to": "Ravi", "text": "Hi"})</pre></div><div><h3>Give it to an AI agent</h3><pre>npx -y needkit mcp</pre></div></div>
+need("message.send", {"to": "Ravi", "text": "Hi"})</pre></div><div><h3>Give it to an AI agent</h3><pre>npx -y github:uniqueopensource/need mcp</pre></div></div>
 <p class="foot"><span>Made by uniqueoss</span><span>Open source, Apache-2.0</span></p></div></section></main>
 <script type="module">
 import { Need } from "./need/core.js";

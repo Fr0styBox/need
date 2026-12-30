@@ -1,0 +1,18 @@
+{
+  "name": "needkit",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "description": "Lets npm install Need straight from GitHub. The real package is in packages/js.",
+  "type": "module",
+  "main": "./packages/js/src/index.js",
+  "types": "./packages/js/index.d.ts",
+  "exports": {
+    ".": { "types": "./packages/js/index.d.ts", "default": "./packages/js/src/index.js" },
+    "./core": { "types": "./packages/js/index.d.ts", "default": "./packages/js/src/core.js" },
+    "./registry.json": "./packages/js/registry.json"
+  },
+  "bin": { "need": "packages/js/bin/need.js", "needkit": "packages/js/bin/need.js" },
+  "files": ["packages/js/src", "packages/js/bin", "packages/js/index.d.ts", "packages/js/registry.json", "packages/js/package.json"],
+  "engines": { "node": ">=20" },
+  "license": "Apache-2.0"
+}
