@@ -1,6 +1,6 @@
 # Runs when you push a tag such as v1.0.0. It always makes a GitHub release with both packages.
-# npm and PyPI wait until trusted publishing is set up there. Then add the repository variables
-# PUBLISH_NPM=true and PUBLISH_PYPI=true under Settings > Secrets and variables > Actions.
+# It also publishes to PyPI with trusted publishing, so no token is stored. npm needs one manual release first.
+# Then set up trusted publishing there and add the repository variable PUBLISH_NPM=true.
 name: Release
 on:
   push: { tags: ["v*"] }
@@ -30,7 +30,6 @@ jobs:
       - run: npm test && npm publish --access public --tag ${{ contains(github.ref_name, '-') && 'next' || 'latest' }}
         working-directory: packages/js
   pypi:
-    if: vars.PUBLISH_PYPI == 'true'
     runs-on: ubuntu-latest
     environment: release
     permissions: { contents: read, id-token: write }

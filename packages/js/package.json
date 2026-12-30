@@ -13,7 +13,7 @@
   "bin": { "need": "bin/need.js", "needkit": "bin/need.js" },
   "files": ["src", "bin", "index.d.ts", "registry.json"],
   "engines": { "node": ">=20" },
-  "scripts": { "test": "node --test test/*.test.js" },
+  "scripts": { "test": "node --test" },
   "keywords": ["api", "mcp", "integration", "failover", "agents", "email", "payments", "llm"],
   "license": "Apache-2.0",
   "repository": { "type": "git", "url": "git+https://github.com/uniqueopensource/need.git", "directory": "packages/js" }
