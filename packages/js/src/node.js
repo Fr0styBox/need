@@ -63,10 +63,12 @@ export function readEnvFile(file) {
   if (!existsSync(file)) return {};
   const out = {};
   for (const line of readFileSync(file, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/)) {
-    const m = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
+    const m = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(line.trim());
     if (!m) continue;
-    const q = /^(["'])(.*)\1(?:\s+#.*)?$/.exec(m[2]);
-    out[m[1]] = q ? q[2] : m[2].replace(/\s+#.*$/, "");
+    const v = m[2].trim();
+    const end = /^["']/.test(v) ? v.lastIndexOf(v[0]) : 0;
+    const note = v.search(/\s#/);
+    out[m[1]] = end > 0 ? v.slice(1, end) : note >= 0 ? v.slice(0, note).trim() : v;
   }
   return out;
 }

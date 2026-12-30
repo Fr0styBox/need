@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { Need } from "../src/core.js";
 import { NeedError } from "../src/errors.js";
 import { render, renderUrl, lookup, MISSING } from "../src/template.js";
-import { createNeed, newKeys, signBytes, updateRegistry, checkSignature, readJson, BUILTIN, loadRegistry } from "../src/node.js";
+import { readEnvFile, createNeed, newKeys, signBytes, updateRegistry, checkSignature, readJson, BUILTIN, loadRegistry } from "../src/node.js";
 import { runDemo } from "../src/demo.js";
 
 const registry = readJson(BUILTIN);
@@ -67,6 +67,18 @@ test("safety: text from a caller is never read as a template", () => {
   assert.equal(render("{{input.t}}", { input: { t: "{{secret.K}}" }, secret: { K: "k" } }), "{{secret.K}}");
   assert.equal(render("a {{input.t}}", { input: { t: "{{secret.K}}" }, secret: { K: "k" } }), "a {{secret.K}}");
   assert.equal(renderUrl("https://x/{{input.t}}", { input: { t: "{{secret.K}}" } }), "https://x/%7B%7Bsecret.K%7D%7D");
+});
+test("safety: a very long strange input is handled quickly", () => {
+  const long = " ".repeat(200_000), t0 = performance.now();
+  for (const v of [`${long}<`, `"${long}"${long}x`, `a${long}<b`]) for (const f of ["addr_email", "addr_name"]) render(`{{v | ${f}}}`, { v });
+  assert.throws(() => render("{{v | number}}", { v: `${"1".repeat(200_000)}x` }));
+  render(`{{${long}`, {}); render(`{{${long}x}} y`, {});
+  assert.ok(performance.now() - t0 < 1000);
+});
+test("addresses are split into name and email", () => {
+  const split = (v) => [render("{{v | addr_email}}", { v }), render("{{v | addr_name}}", { v })];
+  assert.deepEqual(split("Asha <a@x.com>"), ["a@x.com", "Asha"]); assert.deepEqual(split(' "Rao, Asha" <a@x.com> '), ["a@x.com", "Rao, Asha"]);
+  for (const v of ["a@x.com", "<a@x.com>"]) assert.deepEqual(split(v), ["a@x.com", MISSING]);
 });
 test("safety: built-in object names are not readable", () => { for (const p of ["a.constructor", "a.__proto__", "a.toString", "l.length"]) assert.equal(lookup({ a: {}, l: [1] }, p), MISSING); });
 test("safety: replies cannot read secrets", async () => {
@@ -192,4 +204,8 @@ test("updates: only a newer bundle with the right signature is taken", async () 
 test("demo: tells the truth", async () => {
   const lines = []; const r = await runDemo({ registry, print: (l) => lines.push(l), pause: 0 });
   assert.deepEqual(r.inbox.map((m) => m.name), ["chat-one", "chat-two"]); assert.equal(r.charges, 1); assert.match(lines.join("\n"), /unknown/);
+});
+test(".env: comments, quotes and spaces", () => {
+  const d = folder(null, "A=1 # note\nexport B = 'x # y' # z\n# C=3\nD=\nE=a#b\nF=\"q\n");
+  assert.deepEqual(readEnvFile(join(d, ".env")), { A: "1", B: "x # y", D: "", E: "a#b", F: '"q' });
 });

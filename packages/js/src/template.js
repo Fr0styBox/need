@@ -1,8 +1,8 @@
 /** The provider template language: data in, data out. No code runs, ever. */
 export const MISSING = Symbol("missing");
 
-const EXPR = /\{\{\s*([^{}]+?)\s*\}\}/g;
-const WHOLE = /^\{\{\s*([^{}]+?)\s*\}\}$/;
+const EXPR = /\{\{([^{}]+)\}\}/g;
+const WHOLE = /^\{\{([^{}]+)\}\}$/;
 
 export class TemplateError extends Error {}
 
@@ -31,10 +31,18 @@ function base64(s) {
 }
 function toNumber(v) {
   const s = toText(v).trim();
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) throw new TemplateError(`"${s.slice(0, 40)}" is not a number`);
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(s)) throw new TemplateError(`"${s.slice(0, 40)}" is not a number`);
   return Number(s);
 }
-const ADDRESS = /^\s*(?:"?([^"<]*?)"?\s*)<([^<>]+)>\s*$/;
+/** Split "Asha <asha@example.com>". Plain string steps, so a strange input cannot make it slow. */
+function address(v) {
+  const text = toText(v).trim();
+  const at = text.lastIndexOf("<");
+  const email = at >= 0 && text.endsWith(">") ? text.slice(at + 1, -1).trim() : "";
+  if (!email) return { email: text, name: "" };
+  const name = text.slice(0, at).trim();
+  return { email, name: name.length > 1 && name.startsWith('"') && name.endsWith('"') ? name.slice(1, -1).trim() : name };
+}
 
 /** name -> (value, argument, ctx). A filter may return MISSING. `default` is handled apart. */
 export const FILTERS = {
@@ -52,8 +60,8 @@ export const FILTERS = {
     const key = lookup(ctx, a ?? "");
     return key === MISSING ? MISSING : lookup({ v }, `v.${toText(key)}`);
   },
-  addr_email: (v) => (ADDRESS.exec(toText(v))?.[2] ?? toText(v)).trim(),
-  addr_name: (v) => ADDRESS.exec(toText(v))?.[1]?.trim() || MISSING,
+  addr_email: (v) => address(v).email,
+  addr_name: (v) => address(v).name || MISSING,
   path: (v) => new SafePath(toText(v)),
   token: (v) => {
     if (!/^[A-Za-z0-9_:-]+$/.test(toText(v))) throw new TemplateError("the token holds a character that is not allowed");

@@ -32,10 +32,11 @@ def _env_file(path: Path) -> dict[str, str]:
     if not path.exists():
         return out
     for line in path.read_text("utf-8-sig").splitlines():
-        m = re.fullmatch(r"\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*", line)
+        m = re.fullmatch(r"(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)", line.strip())
         if m:
-            q = re.fullmatch(r"([\"'])(.*)\1(?:\s+#.*)?", m.group(2))
-            out[m.group(1)] = q.group(2) if q else re.sub(r"\s+#.*$", "", m.group(2))
+            v = m.group(2).strip()
+            end = v.rfind(v[0]) if v[:1] in ('"', "'") else 0
+            out[m.group(1)] = v[1:end] if end > 0 else re.split(r"\s#", v, maxsplit=1)[0].strip()
     return out
 
 

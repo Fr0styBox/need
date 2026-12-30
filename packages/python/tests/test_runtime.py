@@ -205,3 +205,22 @@ def test_threads_share_one_client():
 def test_import_is_light():
     out = subprocess.run([sys.executable, "-X", "importtime", "-c", "import needkit"], capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(needkit.Path(needkit.__file__).parents[1])}, check=True)
     assert "cryptography" not in out.stderr
+
+
+def test_long_strange_input_is_quick():
+    from needkit.template import TemplateError, render
+
+    long, t = " " * 200_000, time.monotonic()
+    for v in (f"{long}<", f'"{long}"{long}x', f"a{long}<b"):
+        render("{{v | addr_email}}", {"v": v})
+        render("{{v | addr_name}}", {"v": v})
+    with pytest.raises(TemplateError):
+        render("{{v | number}}", {"v": "1" * 200_000 + "x"})
+    render("{{" + long, {})
+    assert time.monotonic() - t < 1
+    assert render("{{v | addr_name}}", {"v": ' "Rao, Asha" <a@x.com> '}) == "Rao, Asha"
+
+
+def test_env_file_forms(tmp_path):
+    (tmp_path / ".env").write_text("A=1 # note\nexport B = 'x # y' # z\n# C=3\nD=\nE=a#b\nF=\"q\n")
+    assert needkit._env_file(tmp_path / ".env") == {"A": "1", "B": "x # y", "D": "", "E": "a#b", "F": '"q'}

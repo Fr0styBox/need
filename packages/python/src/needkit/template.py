@@ -17,9 +17,8 @@ class _Missing:
 
 
 MISSING: Any = _Missing()
-EXPR = re.compile(r"\{\{\s*([^{}]+?)\s*\}\}")
-NUMBER = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?", re.ASCII)
-ADDRESS = re.compile(r"\s*(?:\"?([^\"<]*?)\"?\s*)<([^<>]+)>\s*")
+EXPR = re.compile(r"\{\{([^{}]+)\}\}")
+NUMBER = re.compile(r"[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?", re.ASCII)
 TOKEN = re.compile(r"[A-Za-z0-9_:-]+")
 INDEX = re.compile(r"[0-9]+")
 
@@ -93,14 +92,17 @@ def _get(v: Any, arg: str | None, ctx: Any) -> Any:
     return MISSING if key is MISSING else lookup({"v": v}, f"v.{to_text(key)}")
 
 
-def _addr_email(v: Any) -> str:
-    m = ADDRESS.fullmatch(to_text(v))
-    return (m.group(2) if m else to_text(v)).strip()
-
-
-def _addr_name(v: Any) -> Any:
-    m = ADDRESS.fullmatch(to_text(v))
-    return (m.group(1).strip() if m and m.group(1) else "") or MISSING
+def _address(v: Any) -> tuple[str, str]:
+    """Split "Asha <asha@example.com>". Plain string steps, so a strange input cannot make it slow."""
+    text = to_text(v).strip()
+    at = text.rfind("<")
+    email = text[at + 1 : -1].strip() if at >= 0 and text.endswith(">") else ""
+    if not email:
+        return text, ""
+    name = text[:at].strip()
+    if len(name) > 1 and name[0] == name[-1] == '"':
+        name = name[1:-1].strip()
+    return email, name
 
 
 def _token(v: Any) -> SafePath:
@@ -121,8 +123,8 @@ FILTERS: dict[str, Callable[[Any, str | None, Any], Any]] = {
     "remove": lambda v, a, c: to_text(v).replace(a, "") if a else to_text(v),
     "first": lambda v, a, c: (v[0] if v else MISSING) if isinstance(v, list) else v,
     "get": _get,
-    "addr_email": lambda v, a, c: _addr_email(v),
-    "addr_name": lambda v, a, c: _addr_name(v),
+    "addr_email": lambda v, a, c: _address(v)[0],
+    "addr_name": lambda v, a, c: _address(v)[1] or MISSING,
     "path": lambda v, a, c: SafePath(to_text(v)),
     "token": lambda v, a, c: _token(v),
 }
