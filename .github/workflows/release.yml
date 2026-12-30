@@ -1,4 +1,4 @@
-# Runs when you push a tag such as v1.0.0. It always makes a GitHub release with both packages.
+# Runs when a tag such as v1.0.0 appears, pushed or made on GitHub's release page. It always makes a GitHub release with both packages.
 # It also publishes to PyPI with trusted publishing, so no token is stored. npm needs one manual release first.
 # Then set up trusted publishing there and add the repository variable PUBLISH_NPM=true.
 name: Release
@@ -16,7 +16,10 @@ jobs:
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       - run: (cd packages/js && npm test && npm pack --pack-destination ../..) && pip install build && python -m build packages/python
-      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ${{ contains(github.ref_name, '-') && '--prerelease' || '' }} needkit-*.tgz packages/python/dist/*
+      - name: Attach the packages, and make the release if nobody made it on the website
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}
+          gh release upload "$GITHUB_REF_NAME" needkit-*.tgz packages/python/dist/* --clobber
         env: { GH_TOKEN: "${{ github.token }}" }
   npm:
     if: vars.PUBLISH_NPM == 'true'
