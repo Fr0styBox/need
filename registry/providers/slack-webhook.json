@@ -1,0 +1,50 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Slack incoming webhook",
+  "docs": "https://api.slack.com/messaging/webhooks",
+  "hosts": [
+    "hooks.slack.com"
+  ],
+  "secrets": {
+    "SLACK_WEBHOOK_URL": {
+      "description": "The webhook address. It posts to one fixed channel"
+    }
+  },
+  "implements": {
+    "message.send": {
+      "ignores": [
+        "to"
+      ],
+      "request": {
+        "url": "{{secret.SLACK_WEBHOOK_URL}}",
+        "json": {
+          "text": "{{input.text}}"
+        }
+      },
+      "errors": {
+        "message": "{{body}}"
+      },
+      "tests": [
+        {
+          "secrets": {
+            "SLACK_WEBHOOK_URL": "https://hooks.slack.com/services/T/B/X"
+          },
+          "input": {
+            "text": "Hi"
+          },
+          "request": {
+            "url": "https://hooks.slack.com/services/T/B/X",
+            "json": {
+              "text": "Hi"
+            }
+          },
+          "response": {
+            "status": 200,
+            "text": "ok"
+          },
+          "output": {}
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Paystack",
+  "docs": "https://paystack.com/docs/api/transaction/#initialize",
+  "hosts": [
+    "api.paystack.co"
+  ],
+  "secrets": {
+    "PAYSTACK_SECRET_KEY": {
+      "description": "Secret key. Start with a test key: sk_test_..."
+    }
+  },
+  "implements": {
+    "payment.link": {
+      "requires": [
+        "email"
+      ],
+      "request": {
+        "url": "https://api.paystack.co/transaction/initialize",
+        "headers": {
+          "authorization": "Bearer {{secret.PAYSTACK_SECRET_KEY}}"
+        },
+        "json": {
+          "amount": "{{input.amount | string}}",
+          "currency": "{{input.currency}}",
+          "email": "{{input.email}}",
+          "reference": "{{input.reference}}",
+          "callback_url": "{{input.return_url}}",
+          "metadata": {
+            "description": "{{input.description}}"
+          }
+        }
+      },
+      "success": {
+        "path": "body.status",
+        "equals": true
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "id": "{{body.data.reference}}",
+        "url": "{{body.data.authorization_url}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "amount": 50000,
+            "currency": "NGN",
+            "description": "Order 12",
+            "email": "ravi@example.com",
+            "return_url": "https://shop.example.com/done",
+            "reference": "ord-12"
+          },
+          "request": {
+            "url": "https://api.paystack.co/transaction/initialize",
+            "json": {
+              "amount": "50000",
+              "currency": "NGN",
+              "email": "ravi@example.com",
+              "reference": "ord-12",
+              "callback_url": "https://shop.example.com/done",
+              "metadata": {
+                "description": "Order 12"
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "status": true,
+              "data": {
+                "authorization_url": "https://checkout.paystack.com/x",
+                "reference": "ord-12"
+              }
+            }
+          },
+          "output": {
+            "id": "ord-12",
+            "url": "https://checkout.paystack.com/x"
+          }
+        }
+      ]
+    }
+  }
+}

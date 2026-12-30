@@ -1,0 +1,125 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Google Gemini",
+  "docs": "https://ai.google.dev/api/generate-content",
+  "checked": {
+    "docs": "2026-12-30"
+  },
+  "hosts": [
+    "generativelanguage.googleapis.com"
+  ],
+  "secrets": {
+    "GEMINI_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "settings": {
+    "model": {
+      "description": "Model to use when a call names none",
+      "required": true
+    }
+  },
+  "implements": {
+    "text.generate": {
+      "request": {
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/{{input.model | else:settings.model}}:generateContent",
+        "headers": {
+          "x-goog-api-key": "{{secret.GEMINI_API_KEY}}"
+        },
+        "json": {
+          "system_instruction": {
+            "$if": "input.system",
+            "parts": [
+              {
+                "text": "{{input.system}}"
+              }
+            ]
+          },
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "text": "{{input.prompt}}"
+                }
+              ]
+            }
+          ],
+          "generationConfig": {
+            "$if": "input.max_tokens",
+            "maxOutputTokens": "{{input.max_tokens}}"
+          }
+        }
+      },
+      "errors": {
+        "message": "{{body.error.message}}"
+      },
+      "output": {
+        "text": {
+          "$each": "body.candidates.0.content.parts",
+          "$as": "{{item.text}}",
+          "$join": ""
+        },
+        "model": "{{body.modelVersion}}",
+        "input_tokens": "{{body.usageMetadata.promptTokenCount}}",
+        "output_tokens": "{{body.usageMetadata.candidatesTokenCount}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "model": "g1"
+          },
+          "input": {
+            "prompt": "Hi",
+            "max_tokens": 9
+          },
+          "request": {
+            "url": "https://generativelanguage.googleapis.com/v1beta/models/g1:generateContent",
+            "json": {
+              "contents": [
+                {
+                  "role": "user",
+                  "parts": [
+                    {
+                      "text": "Hi"
+                    }
+                  ]
+                }
+              ],
+              "generationConfig": {
+                "maxOutputTokens": 9
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "modelVersion": "g1",
+              "candidates": [
+                {
+                  "content": {
+                    "parts": [
+                      {
+                        "text": "Hello"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "usageMetadata": {
+                "promptTokenCount": 1,
+                "candidatesTokenCount": 1
+              }
+            }
+          },
+          "output": {
+            "text": "Hello",
+            "model": "g1",
+            "input_tokens": 1,
+            "output_tokens": 1
+          }
+        }
+      ]
+    }
+  }
+}

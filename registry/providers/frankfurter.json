@@ -1,0 +1,52 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Frankfurter",
+  "docs": "https://frankfurter.dev/",
+  "checked": {
+    "docs": "2026-12-30",
+    "live": "2026-12-30"
+  },
+  "hosts": [
+    "api.frankfurter.dev"
+  ],
+  "implements": {
+    "currency.rate": {
+      "request": {
+        "method": "GET",
+        "url": "https://api.frankfurter.dev/v2/rate/{{input.from}}/{{input.to}}"
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "rate": "{{body.rate}}",
+        "date": "{{body.date}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "from": "USD",
+            "to": "INR"
+          },
+          "request": {
+            "method": "GET",
+            "url": "https://api.frankfurter.dev/v2/rate/USD/INR"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "date": "2026-12-29",
+              "base": "USD",
+              "quote": "INR",
+              "rate": 90.1
+            }
+          },
+          "output": {
+            "rate": 90.1,
+            "date": "2026-12-29"
+          }
+        }
+      ]
+    }
+  }
+}

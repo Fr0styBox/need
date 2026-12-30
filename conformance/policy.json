@@ -1,0 +1,2029 @@
+{
+ "$comment": "Every language must pass these cases. secrets defaults to a key for each provider.",
+ "secrets": {
+  "A_KEY": "AAAA-secret",
+  "B_KEY": "BBBB-secret",
+  "C_KEY": "CCCC-secret",
+  "IDEM_KEY": "IDEM-secret"
+ },
+ "registry": {
+  "format": 1,
+  "serial": 1,
+  "needs": {
+   "note.send": {
+    "version": 1,
+    "title": "t",
+    "effect": "write",
+    "input": {
+     "type": "object",
+     "properties": {
+      "to": {
+       "type": "string",
+       "minLength": 1,
+       "x-alias": "contacts"
+      },
+      "text": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 20
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    },
+    "output": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "fact.get": {
+    "version": 1,
+    "title": "t",
+    "effect": "read",
+    "input": {
+     "type": "object",
+     "properties": {
+      "to": {
+       "type": "string",
+       "minLength": 1,
+       "x-alias": "contacts"
+      },
+      "text": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 20
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    },
+    "output": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    }
+   },
+   "money.move": {
+    "version": 1,
+    "title": "t",
+    "effect": "money",
+    "input": {
+     "type": "object",
+     "properties": {
+      "to": {
+       "type": "string",
+       "minLength": 1,
+       "x-alias": "contacts"
+      },
+      "text": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 20
+      }
+     },
+     "required": [
+      "text"
+     ],
+     "additionalProperties": false
+    },
+    "output": {
+     "type": "object",
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     "required": [
+      "id"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "providers": {
+   "a": {
+    "name": "a",
+    "docs": "https://x.dev",
+    "hosts": [
+     "a.dev"
+    ],
+    "secrets": {
+     "A_KEY": {
+      "description": "k"
+     }
+    },
+    "implements": {
+     "note.send": {
+      "request": {
+       "url": "https://a.dev/note.send",
+       "headers": {
+        "authorization": "Bearer {{secret.A_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": []
+     },
+     "fact.get": {
+      "request": {
+       "url": "https://a.dev/fact.get",
+       "headers": {
+        "authorization": "Bearer {{secret.A_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": []
+     },
+     "money.move": {
+      "request": {
+       "url": "https://a.dev/money.move",
+       "headers": {
+        "authorization": "Bearer {{secret.A_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": []
+     }
+    }
+   },
+   "b": {
+    "name": "b",
+    "docs": "https://x.dev",
+    "hosts": [
+     "b.dev"
+    ],
+    "secrets": {
+     "B_KEY": {
+      "description": "k"
+     }
+    },
+    "implements": {
+     "note.send": {
+      "request": {
+       "url": "https://b.dev/note.send",
+       "headers": {
+        "authorization": "Bearer {{secret.B_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": []
+     },
+     "fact.get": {
+      "request": {
+       "url": "https://b.dev/fact.get",
+       "headers": {
+        "authorization": "Bearer {{secret.B_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": []
+     },
+     "money.move": {
+      "request": {
+       "url": "https://b.dev/money.move",
+       "headers": {
+        "authorization": "Bearer {{secret.B_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": []
+     }
+    }
+   },
+   "c": {
+    "name": "c",
+    "docs": "https://x.dev",
+    "hosts": [
+     "c.dev"
+    ],
+    "secrets": {
+     "C_KEY": {
+      "description": "k"
+     }
+    },
+    "implements": {
+     "note.send": {
+      "request": {
+       "url": "https://c.dev/note.send",
+       "headers": {
+        "authorization": "Bearer {{secret.C_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": [],
+      "ignores": [
+       "to"
+      ]
+     },
+     "fact.get": {
+      "request": {
+       "url": "https://c.dev/fact.get",
+       "headers": {
+        "authorization": "Bearer {{secret.C_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": [],
+      "ignores": [
+       "to"
+      ]
+     },
+     "money.move": {
+      "request": {
+       "url": "https://c.dev/money.move",
+       "headers": {
+        "authorization": "Bearer {{secret.C_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": [],
+      "ignores": [
+       "to"
+      ]
+     }
+    }
+   },
+   "idem": {
+    "name": "idem",
+    "docs": "https://x.dev",
+    "hosts": [
+     "idem.dev"
+    ],
+    "secrets": {
+     "IDEM_KEY": {
+      "description": "k"
+     }
+    },
+    "implements": {
+     "note.send": {
+      "request": {
+       "url": "https://idem.dev/note.send",
+       "headers": {
+        "authorization": "Bearer {{secret.IDEM_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": [],
+      "idempotencyHeader": "Idempotency-Key"
+     },
+     "fact.get": {
+      "request": {
+       "url": "https://idem.dev/fact.get",
+       "headers": {
+        "authorization": "Bearer {{secret.IDEM_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": [],
+      "idempotencyHeader": "Idempotency-Key"
+     },
+     "money.move": {
+      "request": {
+       "url": "https://idem.dev/money.move",
+       "headers": {
+        "authorization": "Bearer {{secret.IDEM_KEY}}"
+       },
+       "json": {
+        "to": "{{input.to}}",
+        "text": "{{input.text}}"
+       }
+      },
+      "success": {
+       "path": "body.ok",
+       "equals": true
+      },
+      "errors": {
+       "code": "body.code",
+       "message": "{{body.why}}",
+       "map": {
+        "slow": "rate_limited",
+        "dead": "provider_error"
+       }
+      },
+      "output": {
+       "id": "{{body.id}}"
+      },
+      "tests": [],
+      "idempotencyHeader": "Idempotency-Key"
+     }
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "name": "write: first provider works",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "provider": "a",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "write: moves on when the connection was refused",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    },
+    "policy": {
+     "retries": 0
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "transport": {
+      "kind": "network",
+      "sent": false
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "2"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "2"
+    }
+   }
+  },
+  {
+   "name": "write: tries the same provider again before moving on",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "transport": {
+      "kind": "network",
+      "sent": false
+     }
+    },
+    {
+     "transport": {
+      "kind": "network",
+      "sent": false
+     }
+    },
+    {
+     "transport": {
+      "kind": "network",
+      "sent": false
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "a",
+     "a",
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "write: moves on when the key is wrong, without a retry",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 401,
+     "json": {}
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "write: moves on when the provider refuses the request",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 422,
+     "json": {
+      "why": "bad"
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "write: a refusal inside a 200 reply is a failure",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": false
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "write: STOPS after a timeout, because it may be done",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "transport": {
+      "kind": "timeout",
+      "sent": true
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "error": {
+     "code": "timeout",
+     "outcome": "unknown"
+    }
+   }
+  },
+  {
+   "name": "write: STOPS after a 500",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 500,
+     "json": {}
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "error": {
+     "code": "provider_error",
+     "outcome": "unknown"
+    }
+   }
+  },
+  {
+   "name": "write: STOPS when the line drops after sending",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "transport": {
+      "kind": "network",
+      "sent": true
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "error": {
+     "code": "network",
+     "outcome": "unknown"
+    }
+   }
+  },
+  {
+   "name": "write: STOPS on a redirect",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 302,
+     "json": {}
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "error": {
+     "code": "provider_error",
+     "outcome": "unknown"
+    }
+   }
+  },
+  {
+   "name": "write: STOPS when it worked but the reply is strange",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": true
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "error": {
+     "code": "bad_output",
+     "outcome": "done"
+    }
+   }
+  },
+  {
+   "name": "write: onUncertain failover moves on after a 500",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    },
+    "policy": {
+     "onUncertain": "failover"
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 500,
+     "json": {}
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "write: onUncertain failover never moves on after success",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    },
+    "policy": {
+     "onUncertain": "failover"
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": true
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "error": {
+     "code": "bad_output",
+     "outcome": "done"
+    }
+   }
+  },
+  {
+   "name": "write: an unclear result stays unclear when the next provider is refused",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    },
+    "policy": {
+     "onUncertain": "failover"
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 500,
+     "json": {}
+    },
+    {
+     "status": 401,
+     "json": {}
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "error": {
+     "code": "provider_error",
+     "outcome": "unknown"
+    }
+   }
+  },
+  {
+   "name": "write: an idempotent provider is asked again after a 500, with the same key",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "idem",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 500,
+     "json": {}
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "idem",
+     "idem"
+    ],
+    "provider": "idem",
+    "output": {
+     "id": "1"
+    },
+    "sameKey": true
+   }
+  },
+  {
+   "name": "write: unclear, then refused, is still unclear",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "idem",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "transport": {
+      "kind": "timeout",
+      "sent": true
+     }
+    },
+    {
+     "status": 401,
+     "json": {}
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "idem",
+     "idem"
+    ],
+    "error": {
+     "code": "auth_failed",
+     "outcome": "unknown"
+    }
+   }
+  },
+  {
+   "name": "write: a rate limit is tried again",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 429,
+     "json": {},
+     "headers": {
+      "Retry-After": "1"
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "a"
+    ],
+    "provider": "a",
+    "output": {
+     "id": "1"
+    },
+    "waits": [
+     1
+    ]
+   }
+  },
+  {
+   "name": "write: a long rate limit goes straight to the next provider",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 429,
+     "json": {},
+     "headers": {
+      "Retry-After": "3600"
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    },
+    "waits": []
+   }
+  },
+  {
+   "name": "write: error codes in the body are understood",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    },
+    "policy": {
+     "retries": 0
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": false,
+      "code": "slow"
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "write: a server error named in the body is unclear",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": false,
+      "code": "dead"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "error": {
+     "code": "provider_error",
+     "outcome": "unknown"
+    }
+   }
+  },
+  {
+   "name": "write: every provider refuses",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 400,
+     "json": {}
+    },
+    {
+     "status": 403,
+     "json": {}
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "error": {
+     "code": "all_failed",
+     "outcome": "not_done"
+    }
+   }
+  },
+  {
+   "name": "read: moves on after a 500",
+   "need": "fact.get",
+   "config": {
+    "use": {
+     "fact.get": [
+      "a",
+      "b"
+     ]
+    },
+    "policy": {
+     "retries": 0
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 500,
+     "json": {}
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "read: retries a timeout",
+   "need": "fact.get",
+   "config": {
+    "use": {
+     "fact.get": [
+      "a"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "transport": {
+      "kind": "timeout",
+      "sent": true
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "a"
+    ],
+    "provider": "a",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "read: moves on when the reply is strange",
+   "need": "fact.get",
+   "config": {
+    "use": {
+     "fact.get": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": true
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "read: a failed read is never unclear",
+   "need": "fact.get",
+   "config": {
+    "use": {
+     "fact.get": [
+      "a"
+     ]
+    },
+    "policy": {
+     "retries": 0
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "transport": {
+      "kind": "timeout",
+      "sent": true
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "error": {
+     "code": "timeout",
+     "outcome": "not_done"
+    }
+   }
+  },
+  {
+   "name": "money: STOPS after a timeout",
+   "need": "money.move",
+   "config": {
+    "use": {
+     "money.move": [
+      "a"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "transport": {
+      "kind": "timeout",
+      "sent": true
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "error": {
+     "code": "timeout",
+     "outcome": "unknown"
+    }
+   }
+  },
+  {
+   "name": "money: an idempotent provider is asked again with the same key",
+   "need": "money.move",
+   "config": {
+    "use": {
+     "money.move": [
+      "idem"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "transport": {
+      "kind": "timeout",
+      "sent": true
+     }
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "idem",
+     "idem"
+    ],
+    "provider": "idem",
+    "output": {
+     "id": "1"
+    },
+    "sameKey": true
+   }
+  },
+  {
+   "name": "money: the caller's own key is used",
+   "need": "money.move",
+   "config": {
+    "use": {
+     "money.move": [
+      "idem"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "idem"
+    ],
+    "provider": "idem",
+    "output": {
+     "id": "1"
+    },
+    "key": "order-12"
+   },
+   "idempotencyKey": "order-12"
+  },
+  {
+   "name": "money: two providers are refused",
+   "need": "money.move",
+   "config": {
+    "use": {
+     "money.move": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [],
+   "expect": {
+    "hosts": [],
+    "error": {
+     "code": "bad_config",
+     "outcome": "not_done"
+    }
+   }
+  },
+  {
+   "name": "alias: the name becomes each provider's own address",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    },
+    "aliases": {
+     "contacts": {
+      "Ravi": {
+       "a": "U1",
+       "b": "77"
+      },
+      "Team": {
+       "b": "88",
+       "c": true
+      }
+     }
+    }
+   },
+   "input": {
+    "to": "Ravi",
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 401,
+     "json": {}
+    },
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a",
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    },
+    "to": [
+     "U1",
+     "77"
+    ]
+   }
+  },
+  {
+   "name": "alias: a provider with no address for the name is skipped",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    },
+    "aliases": {
+     "contacts": {
+      "Ravi": {
+       "a": "U1",
+       "b": "77"
+      },
+      "Team": {
+       "b": "88",
+       "c": true
+      }
+     }
+    }
+   },
+   "input": {
+    "to": "Team",
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    },
+    "to": [
+     "88"
+    ]
+   }
+  },
+  {
+   "name": "ignores: a message for one person never lands in a fixed channel",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "c"
+     ]
+    }
+   },
+   "input": {
+    "to": "Ravi",
+    "text": "hi"
+   },
+   "script": [],
+   "expect": {
+    "hosts": [],
+    "error": {
+     "code": "unsupported_input",
+     "outcome": "not_done"
+    }
+   }
+  },
+  {
+   "name": "ignores: true says the fixed channel is right",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "c"
+     ]
+    },
+    "aliases": {
+     "contacts": {
+      "Ravi": {
+       "a": "U1",
+       "b": "77"
+      },
+      "Team": {
+       "b": "88",
+       "c": true
+      }
+     }
+    }
+   },
+   "input": {
+    "to": "Team",
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "c"
+    ],
+    "provider": "c",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "input: a missing field is refused before anything is sent",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a"
+     ]
+    }
+   },
+   "input": {},
+   "script": [],
+   "expect": {
+    "hosts": [],
+    "error": {
+     "code": "invalid_input",
+     "outcome": "not_done"
+    }
+   }
+  },
+  {
+   "name": "input: an unknown field is refused",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi",
+    "txet": "x"
+   },
+   "script": [],
+   "expect": {
+    "hosts": [],
+    "error": {
+     "code": "invalid_input",
+     "outcome": "not_done"
+    }
+   }
+  },
+  {
+   "name": "input: length counts characters, not bytes",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a"
+     ]
+    }
+   },
+   "input": {
+    "text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "provider": "a",
+    "output": {
+     "id": "1"
+    }
+   }
+  },
+  {
+   "name": "input: one character too many",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a"
+     ]
+    }
+   },
+   "input": {
+    "text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+   },
+   "script": [],
+   "expect": {
+    "hosts": [],
+    "error": {
+     "code": "invalid_input",
+     "outcome": "not_done"
+    }
+   }
+  },
+  {
+   "name": "secret: a provider without its key is skipped",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    }
+   },
+   "secrets": {
+    "B_KEY": "kkkk"
+   }
+  },
+  {
+   "name": "choice: two ready providers and no setting is refused for writes",
+   "need": "note.send",
+   "config": {},
+   "input": {
+    "text": "hi"
+   },
+   "script": [],
+   "expect": {
+    "hosts": [],
+    "error": {
+     "code": "not_configured",
+     "outcome": "not_done"
+    }
+   }
+  },
+  {
+   "name": "choice: one ready provider is used",
+   "need": "note.send",
+   "config": {},
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "b"
+    ],
+    "provider": "b",
+    "output": {
+     "id": "1"
+    }
+   },
+   "secrets": {
+    "B_KEY": "kkkk"
+   }
+  },
+  {
+   "name": "defaults: need.json fills in missing inputs",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a"
+     ]
+    },
+    "defaults": {
+     "note.send": {
+      "to": "Z"
+     }
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 200,
+     "json": {
+      "ok": true,
+      "id": "1"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "provider": "a",
+    "output": {
+     "id": "1"
+    },
+    "to": [
+     "Z"
+    ]
+   }
+  },
+  {
+   "name": "secret: a key never shows in an error",
+   "need": "note.send",
+   "config": {
+    "use": {
+     "note.send": [
+      "a"
+     ]
+    }
+   },
+   "input": {
+    "text": "hi"
+   },
+   "script": [
+    {
+     "status": 400,
+     "json": {
+      "why": "bad key AAAA-secret here"
+     }
+    }
+   ],
+   "expect": {
+    "hosts": [
+     "a"
+    ],
+    "error": {
+     "code": "rejected",
+     "outcome": "not_done",
+     "lacks": "AAAA-secret"
+    }
+   }
+  }
+ ]
+}

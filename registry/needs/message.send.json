@@ -1,0 +1,38 @@
+{
+  "$schema": "../schema/need.schema.json",
+  "version": 1,
+  "title": "Send a chat message",
+  "effect": "write",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Person, channel or chat, or a name from aliases.contacts in need.json",
+        "x-alias": "contacts"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message"
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The provider's message id"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  }
+}

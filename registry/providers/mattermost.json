@@ -1,0 +1,54 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Mattermost webhook",
+  "docs": "https://developers.mattermost.com/integrate/webhooks/incoming/",
+  "settings": {
+    "baseUrl": {
+      "description": "Your server, such as https://chat.example.com",
+      "required": true,
+      "url": true
+    }
+  },
+  "secrets": {
+    "MATTERMOST_HOOK_ID": {
+      "description": "The part of the webhook address after /hooks/"
+    }
+  },
+  "implements": {
+    "message.send": {
+      "request": {
+        "url": "{{settings.baseUrl}}/hooks/{{secret.MATTERMOST_HOOK_ID}}",
+        "json": {
+          "channel": "{{input.to}}",
+          "text": "{{input.text}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "baseUrl": "https://chat.example.com/"
+          },
+          "input": {
+            "to": "town-square",
+            "text": "Hi"
+          },
+          "request": {
+            "url": "https://chat.example.com/hooks/TEST_MATTERMOST_HOOK_ID",
+            "json": {
+              "channel": "town-square",
+              "text": "Hi"
+            }
+          },
+          "response": {
+            "status": 200,
+            "text": "ok"
+          },
+          "output": {}
+        }
+      ]
+    }
+  }
+}

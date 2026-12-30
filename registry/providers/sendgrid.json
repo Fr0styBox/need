@@ -1,0 +1,116 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "SendGrid",
+  "docs": "https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send",
+  "hosts": [
+    "api.sendgrid.com"
+  ],
+  "secrets": {
+    "SENDGRID_API_KEY": {
+      "description": "API key with Mail Send access"
+    }
+  },
+  "implements": {
+    "email.send": {
+      "request": {
+        "url": "https://api.sendgrid.com/v3/mail/send",
+        "headers": {
+          "authorization": "Bearer {{secret.SENDGRID_API_KEY}}"
+        },
+        "json": {
+          "personalizations": [
+            {
+              "to": {
+                "$each": "input.to",
+                "$as": {
+                  "email": "{{item | addr_email}}",
+                  "name": "{{item | addr_name}}"
+                }
+              },
+              "cc": {
+                "$each": "input.cc",
+                "$as": {
+                  "email": "{{item | addr_email}}",
+                  "name": "{{item | addr_name}}"
+                }
+              }
+            }
+          ],
+          "from": {
+            "email": "{{input.from | addr_email}}",
+            "name": "{{input.from | addr_name}}"
+          },
+          "reply_to": {
+            "$if": "input.reply_to",
+            "email": "{{input.reply_to | addr_email}}",
+            "name": "{{input.reply_to | addr_name}}"
+          },
+          "subject": "{{input.subject}}",
+          "content": [
+            {
+              "$if": "input.text",
+              "type": "text/plain",
+              "value": "{{input.text}}"
+            },
+            {
+              "$if": "input.html",
+              "type": "text/html",
+              "value": "{{input.html}}"
+            }
+          ]
+        }
+      },
+      "errors": {
+        "message": "{{body.errors.0.message}}"
+      },
+      "output": {
+        "id": "{{headers.x-message-id}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "from": "Asha <asha@example.com>",
+            "to": "ravi@example.com",
+            "subject": "Hi",
+            "text": "Hello"
+          },
+          "request": {
+            "url": "https://api.sendgrid.com/v3/mail/send",
+            "json": {
+              "personalizations": [
+                {
+                  "to": [
+                    {
+                      "email": "ravi@example.com"
+                    }
+                  ]
+                }
+              ],
+              "from": {
+                "email": "asha@example.com",
+                "name": "Asha"
+              },
+              "subject": "Hi",
+              "content": [
+                {
+                  "type": "text/plain",
+                  "value": "Hello"
+                }
+              ]
+            }
+          },
+          "response": {
+            "status": 202,
+            "text": "",
+            "headers": {
+              "X-Message-Id": "m1"
+            }
+          },
+          "output": {
+            "id": "m1"
+          }
+        }
+      ]
+    }
+  }
+}

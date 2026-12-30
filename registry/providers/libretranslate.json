@@ -1,0 +1,75 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "LibreTranslate",
+  "docs": "https://docs.libretranslate.com/",
+  "secrets": {
+    "LIBRETRANSLATE_API_KEY": {
+      "description": "API key, if your server asks for one",
+      "optional": true
+    }
+  },
+  "settings": {
+    "baseUrl": {
+      "description": "Your LibreTranslate server",
+      "required": true,
+      "url": true
+    }
+  },
+  "implements": {
+    "text.translate": {
+      "request": {
+        "url": "{{settings.baseUrl}}/translate",
+        "json": {
+          "q": "{{input.text}}",
+          "source": "{{input.from | default:auto}}",
+          "target": "{{input.to}}",
+          "format": "text",
+          "api_key": "{{secret.LIBRETRANSLATE_API_KEY}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.error}}"
+      },
+      "output": {
+        "text": "{{body.translatedText}}",
+        "detected": "{{body.detectedLanguage.language}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "baseUrl": "http://localhost:5000"
+          },
+          "secrets": {
+            "LIBRETRANSLATE_API_KEY": ""
+          },
+          "input": {
+            "text": "Hello",
+            "to": "hi"
+          },
+          "request": {
+            "url": "http://localhost:5000/translate",
+            "json": {
+              "q": "Hello",
+              "source": "auto",
+              "target": "hi",
+              "format": "text"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "translatedText": "नमस्ते",
+              "detectedLanguage": {
+                "language": "en"
+              }
+            }
+          },
+          "output": {
+            "text": "नमस्ते",
+            "detected": "en"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Postmark",
+  "docs": "https://postmarkapp.com/developer/api/email-api",
+  "hosts": [
+    "api.postmarkapp.com"
+  ],
+  "secrets": {
+    "POSTMARK_SERVER_TOKEN": {
+      "description": "Server API token"
+    }
+  },
+  "settings": {
+    "stream": {
+      "description": "Message stream",
+      "default": "outbound"
+    }
+  },
+  "implements": {
+    "email.send": {
+      "request": {
+        "url": "https://api.postmarkapp.com/email",
+        "headers": {
+          "x-postmark-server-token": "{{secret.POSTMARK_SERVER_TOKEN}}"
+        },
+        "json": {
+          "From": "{{input.from}}",
+          "To": "{{input.to | join:,}}",
+          "Cc": "{{input.cc | join:,}}",
+          "ReplyTo": "{{input.reply_to}}",
+          "Subject": "{{input.subject}}",
+          "TextBody": "{{input.text}}",
+          "HtmlBody": "{{input.html}}",
+          "MessageStream": "{{settings.stream}}"
+        }
+      },
+      "success": {
+        "path": "body.ErrorCode",
+        "equals": 0
+      },
+      "errors": {
+        "message": "{{body.Message}}"
+      },
+      "output": {
+        "id": "{{body.MessageID}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "from": "Asha <asha@example.com>",
+            "to": "ravi@example.com",
+            "subject": "Hi",
+            "text": "Hello"
+          },
+          "request": {
+            "url": "https://api.postmarkapp.com/email",
+            "json": {
+              "From": "Asha <asha@example.com>",
+              "To": "ravi@example.com",
+              "Subject": "Hi",
+              "TextBody": "Hello",
+              "MessageStream": "outbound"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "ErrorCode": 0,
+              "MessageID": "p1"
+            }
+          },
+          "output": {
+            "id": "p1"
+          }
+        },
+        {
+          "input": {
+            "from": "Asha <asha@example.com>",
+            "to": "ravi@example.com",
+            "subject": "Hi",
+            "text": "Hello"
+          },
+          "response": {
+            "status": 422,
+            "json": {
+              "ErrorCode": 300,
+              "Message": "Invalid email"
+            }
+          },
+          "error": "rejected"
+        }
+      ]
+    }
+  }
+}

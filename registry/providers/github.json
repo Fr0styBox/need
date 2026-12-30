@@ -1,0 +1,72 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "GitHub",
+  "docs": "https://docs.github.com/en/rest/issues/issues#create-an-issue",
+  "hosts": [
+    "api.github.com"
+  ],
+  "secrets": {
+    "GITHUB_TOKEN": {
+      "description": "Token that may write issues"
+    }
+  },
+  "implements": {
+    "issue.create": {
+      "request": {
+        "url": "https://api.github.com/repos/{{input.project | path}}/issues",
+        "headers": {
+          "authorization": "Bearer {{secret.GITHUB_TOKEN}}",
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "json": {
+          "title": "{{input.title}}",
+          "body": "{{input.body}}",
+          "labels": "{{input.labels}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "id": "{{body.number | string}}",
+        "url": "{{body.html_url}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "project": "acme/shop",
+            "title": "Bug",
+            "body": "Broken",
+            "labels": [
+              "bug",
+              "p1"
+            ]
+          },
+          "request": {
+            "url": "https://api.github.com/repos/acme/shop/issues",
+            "json": {
+              "title": "Bug",
+              "body": "Broken",
+              "labels": [
+                "bug",
+                "p1"
+              ]
+            }
+          },
+          "response": {
+            "status": 201,
+            "json": {
+              "number": 7,
+              "html_url": "https://github.com/acme/shop/issues/7"
+            }
+          },
+          "output": {
+            "id": "7",
+            "url": "https://github.com/acme/shop/issues/7"
+          }
+        }
+      ]
+    }
+  }
+}

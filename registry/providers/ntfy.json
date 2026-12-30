@@ -1,0 +1,72 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "ntfy",
+  "docs": "https://docs.ntfy.sh/publish/",
+  "secrets": {
+    "NTFY_TOKEN": {
+      "description": "Access token, only for protected topics",
+      "optional": true
+    }
+  },
+  "settings": {
+    "topic": {
+      "description": "Your topic. Anyone who knows a public topic can read it, so choose a long random name",
+      "required": true
+    },
+    "baseUrl": {
+      "description": "Your own server, if you run one",
+      "default": "https://ntfy.sh",
+      "url": true
+    }
+  },
+  "implements": {
+    "push.send": {
+      "request": {
+        "url": "{{settings.baseUrl}}/",
+        "headers": {
+          "authorization": "Bearer {{secret.NTFY_TOKEN}}"
+        },
+        "json": {
+          "topic": "{{settings.topic}}",
+          "title": "{{input.title}}",
+          "message": "{{input.text}}",
+          "click": "{{input.url}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.error}}"
+      },
+      "output": {
+        "id": "{{body.id}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "topic": "t9x"
+          },
+          "input": {
+            "title": "Build",
+            "text": "Done"
+          },
+          "request": {
+            "url": "https://ntfy.sh/",
+            "json": {
+              "topic": "t9x",
+              "title": "Build",
+              "message": "Done"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "id": "n1"
+            }
+          },
+          "output": {
+            "id": "n1"
+          }
+        }
+      ]
+    }
+  }
+}

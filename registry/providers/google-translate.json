@@ -1,0 +1,69 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Google Cloud Translation",
+  "docs": "https://cloud.google.com/translate/docs/reference/rest/v2/translate",
+  "hosts": [
+    "translation.googleapis.com"
+  ],
+  "secrets": {
+    "GOOGLE_TRANSLATE_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "implements": {
+    "text.translate": {
+      "request": {
+        "url": "https://translation.googleapis.com/language/translate/v2",
+        "headers": {
+          "x-goog-api-key": "{{secret.GOOGLE_TRANSLATE_API_KEY}}"
+        },
+        "json": {
+          "q": "{{input.text}}",
+          "target": "{{input.to}}",
+          "source": "{{input.from}}",
+          "format": "text"
+        }
+      },
+      "errors": {
+        "message": "{{body.error.message}}"
+      },
+      "output": {
+        "text": "{{body.data.translations.0.translatedText}}",
+        "detected": "{{body.data.translations.0.detectedSourceLanguage}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "text": "Hello",
+            "to": "te"
+          },
+          "request": {
+            "url": "https://translation.googleapis.com/language/translate/v2",
+            "json": {
+              "q": "Hello",
+              "target": "te",
+              "format": "text"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "data": {
+                "translations": [
+                  {
+                    "translatedText": "హలో",
+                    "detectedSourceLanguage": "en"
+                  }
+                ]
+              }
+            }
+          },
+          "output": {
+            "text": "హలో",
+            "detected": "en"
+          }
+        }
+      ]
+    }
+  }
+}

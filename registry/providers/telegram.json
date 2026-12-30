@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Telegram bot",
+  "docs": "https://core.telegram.org/bots/api#sendmessage",
+  "hosts": [
+    "api.telegram.org"
+  ],
+  "secrets": {
+    "TELEGRAM_BOT_TOKEN": {
+      "description": "Token from @BotFather"
+    }
+  },
+  "implements": {
+    "message.send": {
+      "requires": [
+        "to"
+      ],
+      "request": {
+        "url": "https://api.telegram.org/bot{{secret.TELEGRAM_BOT_TOKEN | token}}/sendMessage",
+        "json": {
+          "chat_id": "{{input.to}}",
+          "text": "{{input.text}}"
+        }
+      },
+      "success": {
+        "path": "body.ok",
+        "equals": true
+      },
+      "errors": {
+        "message": "{{body.description}}"
+      },
+      "output": {
+        "id": "{{body.result.message_id | string}}"
+      },
+      "tests": [
+        {
+          "secrets": {
+            "TELEGRAM_BOT_TOKEN": "123:ABC"
+          },
+          "input": {
+            "to": "777",
+            "text": "Hi"
+          },
+          "request": {
+            "url": "https://api.telegram.org/bot123:ABC/sendMessage",
+            "json": {
+              "chat_id": "777",
+              "text": "Hi"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "ok": true,
+              "result": {
+                "message_id": 5
+              }
+            }
+          },
+          "output": {
+            "id": "5"
+          }
+        }
+      ]
+    }
+  }
+}

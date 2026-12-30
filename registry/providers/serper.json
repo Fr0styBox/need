@@ -1,0 +1,81 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Serper",
+  "docs": "https://serper.dev/",
+  "hosts": [
+    "google.serper.dev"
+  ],
+  "secrets": {
+    "SERPER_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "implements": {
+    "web.search": {
+      "request": {
+        "url": "https://google.serper.dev/search",
+        "headers": {
+          "x-api-key": "{{secret.SERPER_API_KEY}}"
+        },
+        "json": {
+          "q": "{{input.query}}",
+          "num": {
+            "$first": [
+              "{{input.limit}}",
+              10
+            ]
+          }
+        }
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "results": {
+          "$each": "body.organic",
+          "$as": {
+            "title": "{{item.title}}",
+            "url": "{{item.link}}",
+            "snippet": "{{item.snippet}}"
+          }
+        }
+      },
+      "tests": [
+        {
+          "input": {
+            "query": "a",
+            "limit": 3
+          },
+          "request": {
+            "url": "https://google.serper.dev/search",
+            "json": {
+              "q": "a",
+              "num": 3
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "organic": [
+                {
+                  "title": "T",
+                  "link": "https://e.com",
+                  "snippet": "S"
+                }
+              ]
+            }
+          },
+          "output": {
+            "results": [
+              {
+                "title": "T",
+                "url": "https://e.com",
+                "snippet": "S"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

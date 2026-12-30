@@ -1,0 +1,114 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Razorpay",
+  "docs": "https://razorpay.com/docs/api/payments/payment-links/create-standard/",
+  "checked": {
+    "docs": "2026-12-30"
+  },
+  "hosts": [
+    "api.razorpay.com"
+  ],
+  "secrets": {
+    "RAZORPAY_KEY_ID": {
+      "description": "Key id. Start with a test key: rzp_test_..."
+    },
+    "RAZORPAY_KEY_SECRET": {
+      "description": "Key secret"
+    }
+  },
+  "implements": {
+    "payment.link": {
+      "request": {
+        "url": "https://api.razorpay.com/v1/payment_links/",
+        "basic": {
+          "user": "{{secret.RAZORPAY_KEY_ID}}",
+          "password": "{{secret.RAZORPAY_KEY_SECRET}}"
+        },
+        "json": {
+          "amount": "{{input.amount}}",
+          "currency": "{{input.currency}}",
+          "description": "{{input.description}}",
+          "reference_id": "{{input.reference}}",
+          "customer": {
+            "$if": "input.email",
+            "email": "{{input.email}}"
+          },
+          "callback_url": "{{input.return_url}}",
+          "callback_method": {
+            "$if": "input.return_url",
+            "$then": "get"
+          }
+        }
+      },
+      "errors": {
+        "message": "{{body.error.description}}"
+      },
+      "output": {
+        "id": "{{body.id}}",
+        "url": "{{body.short_url}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "amount": 50000,
+            "currency": "INR",
+            "description": "Order 12",
+            "email": "ravi@example.com",
+            "return_url": "https://shop.example.com/done",
+            "reference": "ord-12"
+          },
+          "request": {
+            "url": "https://api.razorpay.com/v1/payment_links/",
+            "json": {
+              "amount": 50000,
+              "currency": "INR",
+              "description": "Order 12",
+              "reference_id": "ord-12",
+              "customer": {
+                "email": "ravi@example.com"
+              },
+              "callback_url": "https://shop.example.com/done",
+              "callback_method": "get"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "id": "plink_1",
+              "short_url": "https://rzp.io/i/x",
+              "status": "created"
+            }
+          },
+          "output": {
+            "id": "plink_1",
+            "url": "https://rzp.io/i/x"
+          }
+        },
+        {
+          "input": {
+            "amount": 100,
+            "currency": "INR",
+            "description": "x"
+          },
+          "request": {
+            "json": {
+              "amount": 100,
+              "currency": "INR",
+              "description": "x"
+            }
+          },
+          "response": {
+            "status": 400,
+            "json": {
+              "error": {
+                "code": "BAD_REQUEST_ERROR",
+                "description": "bad"
+              }
+            }
+          },
+          "error": "rejected"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "GitLab",
+  "docs": "https://docs.gitlab.com/api/issues/#new-issue",
+  "secrets": {
+    "GITLAB_TOKEN": {
+      "description": "Token with the api scope"
+    }
+  },
+  "settings": {
+    "baseUrl": {
+      "description": "Your own GitLab server, if you run one",
+      "default": "https://gitlab.com",
+      "url": true
+    }
+  },
+  "implements": {
+    "issue.create": {
+      "request": {
+        "url": "{{settings.baseUrl}}/api/v4/projects/{{input.project}}/issues",
+        "headers": {
+          "private-token": "{{secret.GITLAB_TOKEN}}"
+        },
+        "json": {
+          "title": "{{input.title}}",
+          "description": "{{input.body}}",
+          "labels": "{{input.labels | join:,}}"
+        }
+      },
+      "errors": {
+        "message": {
+          "$first": [
+            "{{body.message}}",
+            "{{body.error}}"
+          ]
+        }
+      },
+      "output": {
+        "id": "{{body.iid | string}}",
+        "url": "{{body.web_url}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "project": "acme/shop",
+            "title": "Bug",
+            "body": "Broken",
+            "labels": [
+              "bug",
+              "p1"
+            ]
+          },
+          "request": {
+            "url": "https://gitlab.com/api/v4/projects/acme%2Fshop/issues",
+            "json": {
+              "title": "Bug",
+              "description": "Broken",
+              "labels": "bug,p1"
+            }
+          },
+          "response": {
+            "status": 201,
+            "json": {
+              "iid": 3,
+              "web_url": "https://gitlab.com/acme/shop/-/issues/3"
+            }
+          },
+          "output": {
+            "id": "3",
+            "url": "https://gitlab.com/acme/shop/-/issues/3"
+          }
+        }
+      ]
+    }
+  }
+}

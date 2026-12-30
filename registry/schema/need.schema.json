@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Need definition",
+  "type": "object",
+  "required": ["version", "title", "effect", "input", "output"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "minimum": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "effect": { "enum": ["read", "write", "money"], "description": "read: safe to repeat. write: acts once. money: never moves to another provider" },
+    "timeoutMs": { "type": "integer", "minimum": 1 },
+    "input": { "type": "object" },
+    "output": { "type": "object" }
+  }
+}

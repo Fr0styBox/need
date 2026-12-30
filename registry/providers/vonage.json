@@ -1,0 +1,101 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Vonage",
+  "docs": "https://developer.vonage.com/en/api/sms",
+  "hosts": [
+    "rest.nexmo.com"
+  ],
+  "secrets": {
+    "VONAGE_API_KEY": {
+      "description": "API key"
+    },
+    "VONAGE_API_SECRET": {
+      "description": "API secret"
+    }
+  },
+  "implements": {
+    "sms.send": {
+      "request": {
+        "url": "https://rest.nexmo.com/sms/json",
+        "form": {
+          "api_key": "{{secret.VONAGE_API_KEY}}",
+          "api_secret": "{{secret.VONAGE_API_SECRET}}",
+          "to": "{{input.to | remove:+}}",
+          "from": "{{input.from | remove:+}}",
+          "text": "{{input.text}}",
+          "type": "unicode"
+        }
+      },
+      "success": {
+        "path": "body.messages.0.status",
+        "equals": "0"
+      },
+      "errors": {
+        "code": "body.messages.0.status",
+        "message": "{{body.messages.0.error-text}}",
+        "map": {
+          "1": "rate_limited",
+          "4": "auth_failed",
+          "5": "provider_error"
+        }
+      },
+      "output": {
+        "id": "{{body.messages.0.message-id}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "to": "+919876543210",
+            "from": "+15550001111",
+            "text": "Your code is 1234"
+          },
+          "request": {
+            "url": "https://rest.nexmo.com/sms/json",
+            "form": {
+              "api_key": "TEST_VONAGE_API_KEY",
+              "api_secret": "TEST_VONAGE_API_SECRET",
+              "to": "919876543210",
+              "from": "15550001111",
+              "text": "Your code is 1234",
+              "type": "unicode"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "message-count": "1",
+              "messages": [
+                {
+                  "status": "0",
+                  "message-id": "v1"
+                }
+              ]
+            }
+          },
+          "output": {
+            "id": "v1"
+          }
+        },
+        {
+          "input": {
+            "to": "+919876543210",
+            "from": "+15550001111",
+            "text": "Your code is 1234"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "messages": [
+                {
+                  "status": "4",
+                  "error-text": "Bad credentials"
+                }
+              ]
+            }
+          },
+          "error": "auth_failed"
+        }
+      ]
+    }
+  }
+}

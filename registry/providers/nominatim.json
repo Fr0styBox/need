@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "OpenStreetMap Nominatim",
+  "docs": "https://nominatim.org/release-docs/latest/api/Search/",
+  "hosts": [
+    "nominatim.openstreetmap.org"
+  ],
+  "settings": {
+    "contact": {
+      "description": "Your app name and an email or website. The public server's rules ask for this",
+      "required": true
+    }
+  },
+  "implements": {
+    "place.find": {
+      "request": {
+        "method": "GET",
+        "url": "https://nominatim.openstreetmap.org/search",
+        "headers": {
+          "user-agent": "{{settings.contact}}"
+        },
+        "query": {
+          "q": "{{input.query}}",
+          "format": "jsonv2",
+          "limit": "1"
+        }
+      },
+      "output": {
+        "name": "{{body.0.display_name}}",
+        "latitude": "{{body.0.lat | number}}",
+        "longitude": "{{body.0.lon | number}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "contact": "shop/1.0 (me@example.com)"
+          },
+          "input": {
+            "query": "Hyderabad"
+          },
+          "request": {
+            "method": "GET",
+            "url": "https://nominatim.openstreetmap.org/search?q=Hyderabad&format=jsonv2&limit=1",
+            "headers": {
+              "user-agent": "shop/1.0 (me@example.com)"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": [
+              {
+                "display_name": "Hyderabad, India",
+                "lat": "17.3605",
+                "lon": "78.4740"
+              }
+            ]
+          },
+          "output": {
+            "name": "Hyderabad, India",
+            "latitude": 17.3605,
+            "longitude": 78.474
+          }
+        }
+      ]
+    }
+  }
+}

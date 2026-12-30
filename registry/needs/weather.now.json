@@ -1,0 +1,44 @@
+{
+  "$schema": "../schema/need.schema.json",
+  "version": 1,
+  "title": "Get the current weather at a place",
+  "effect": "read",
+  "input": {
+    "type": "object",
+    "properties": {
+      "latitude": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90
+      },
+      "longitude": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+      }
+    },
+    "required": [
+      "latitude",
+      "longitude"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "temperature_c": {
+        "type": "number"
+      },
+      "humidity_percent": {
+        "type": "number"
+      },
+      "wind_mps": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "temperature_c"
+    ],
+    "additionalProperties": false
+  }
+}

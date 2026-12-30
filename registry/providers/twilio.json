@@ -1,0 +1,72 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Twilio",
+  "docs": "https://www.twilio.com/docs/messaging/api/message-resource",
+  "hosts": [
+    "api.twilio.com"
+  ],
+  "secrets": {
+    "TWILIO_ACCOUNT_SID": {
+      "description": "Account SID"
+    },
+    "TWILIO_AUTH_TOKEN": {
+      "description": "Auth token"
+    }
+  },
+  "implements": {
+    "sms.send": {
+      "request": {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/{{secret.TWILIO_ACCOUNT_SID}}/Messages.json",
+        "basic": {
+          "user": "{{secret.TWILIO_ACCOUNT_SID}}",
+          "password": "{{secret.TWILIO_AUTH_TOKEN}}"
+        },
+        "form": {
+          "To": "{{input.to}}",
+          "From": "{{input.from}}",
+          "Body": "{{input.text}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "id": "{{body.sid}}"
+      },
+      "tests": [
+        {
+          "secrets": {
+            "TWILIO_ACCOUNT_SID": "AC1",
+            "TWILIO_AUTH_TOKEN": "tok"
+          },
+          "input": {
+            "to": "+919876543210",
+            "from": "+15550001111",
+            "text": "Your code is 1234"
+          },
+          "request": {
+            "url": "https://api.twilio.com/2010-04-01/Accounts/AC1/Messages.json",
+            "form": {
+              "To": "+919876543210",
+              "From": "+15550001111",
+              "Body": "Your code is 1234"
+            },
+            "headers": {
+              "authorization": "Basic QUMxOnRvaw=="
+            }
+          },
+          "response": {
+            "status": 201,
+            "json": {
+              "sid": "SM1",
+              "status": "queued"
+            }
+          },
+          "output": {
+            "id": "SM1"
+          }
+        }
+      ]
+    }
+  }
+}

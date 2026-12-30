@@ -1,0 +1,88 @@
+{
+  "$schema": "../schema/need.schema.json",
+  "version": 1,
+  "title": "Send an email",
+  "effect": "write",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sender, such as Asha <asha@example.com>"
+      },
+      "to": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "x-coerce": "array",
+        "description": "Recipients",
+        "x-alias": "contacts"
+      },
+      "cc": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "x-coerce": "array",
+        "description": "Copy recipients",
+        "x-alias": "contacts"
+      },
+      "reply_to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Reply address"
+      },
+      "subject": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Subject line"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Plain text body"
+      },
+      "html": {
+        "type": "string",
+        "minLength": 1,
+        "description": "HTML body"
+      }
+    },
+    "required": [
+      "from",
+      "to",
+      "subject"
+    ],
+    "additionalProperties": false,
+    "anyOf": [
+      {
+        "required": [
+          "text"
+        ]
+      },
+      {
+        "required": [
+          "html"
+        ]
+      }
+    ]
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The provider's message id"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  }
+}

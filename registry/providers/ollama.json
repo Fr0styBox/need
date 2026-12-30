@@ -1,0 +1,157 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Ollama (on your computer)",
+  "docs": "https://docs.ollama.com/api",
+  "settings": {
+    "baseUrl": {
+      "description": "Where Ollama runs",
+      "default": "http://localhost:11434",
+      "url": true
+    },
+    "model": {
+      "description": "Model to use when a call names none",
+      "required": true
+    },
+    "embedModel": {
+      "description": "Embedding model to use when a call names none"
+    }
+  },
+  "implements": {
+    "text.generate": {
+      "request": {
+        "url": "{{settings.baseUrl}}/api/chat",
+        "json": {
+          "model": {
+            "$first": [
+              "{{input.model}}",
+              "{{settings.model}}"
+            ]
+          },
+          "stream": false,
+          "messages": [
+            {
+              "$if": "input.system",
+              "role": "system",
+              "content": "{{input.system}}"
+            },
+            {
+              "role": "user",
+              "content": "{{input.prompt}}"
+            }
+          ],
+          "options": {
+            "$if": "input.max_tokens",
+            "num_predict": "{{input.max_tokens}}"
+          }
+        }
+      },
+      "errors": {
+        "message": "{{body.error}}"
+      },
+      "output": {
+        "text": "{{body.message.content}}",
+        "model": "{{body.model}}",
+        "input_tokens": "{{body.prompt_eval_count}}",
+        "output_tokens": "{{body.eval_count}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "model": "l1"
+          },
+          "input": {
+            "prompt": "Hi"
+          },
+          "request": {
+            "url": "http://localhost:11434/api/chat",
+            "json": {
+              "model": "l1",
+              "stream": false,
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "Hi"
+                }
+              ]
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "model": "l1",
+              "message": {
+                "role": "assistant",
+                "content": "Hello"
+              },
+              "prompt_eval_count": 4,
+              "eval_count": 2
+            }
+          },
+          "output": {
+            "text": "Hello",
+            "model": "l1",
+            "input_tokens": 4,
+            "output_tokens": 2
+          }
+        }
+      ]
+    },
+    "text.embed": {
+      "request": {
+        "url": "{{settings.baseUrl}}/api/embed",
+        "json": {
+          "model": {
+            "$first": [
+              "{{input.model}}",
+              "{{settings.embedModel}}"
+            ]
+          },
+          "input": "{{input.texts}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.error}}"
+      },
+      "output": {
+        "vectors": "{{body.embeddings}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "model": "l1",
+            "embedModel": "e1"
+          },
+          "input": {
+            "texts": "a"
+          },
+          "request": {
+            "url": "http://localhost:11434/api/embed",
+            "json": {
+              "model": "e1",
+              "input": [
+                "a"
+              ]
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "embeddings": [
+                [
+                  0.1
+                ]
+              ]
+            }
+          },
+          "output": {
+            "vectors": [
+              [
+                0.1
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

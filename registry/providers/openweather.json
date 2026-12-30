@@ -1,0 +1,64 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "OpenWeather",
+  "docs": "https://openweathermap.org/current",
+  "hosts": [
+    "api.openweathermap.org"
+  ],
+  "secrets": {
+    "OPENWEATHER_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "implements": {
+    "weather.now": {
+      "request": {
+        "method": "GET",
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "query": {
+          "lat": "{{input.latitude}}",
+          "lon": "{{input.longitude}}",
+          "units": "metric",
+          "appid": "{{secret.OPENWEATHER_API_KEY}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "temperature_c": "{{body.main.temp}}",
+        "humidity_percent": "{{body.main.humidity}}",
+        "wind_mps": "{{body.wind.speed}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "latitude": 1,
+            "longitude": 2
+          },
+          "request": {
+            "method": "GET",
+            "url": "https://api.openweathermap.org/data/2.5/weather?lat=1&lon=2&units=metric&appid=TEST_OPENWEATHER_API_KEY"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "main": {
+                "temp": 24,
+                "humidity": 61
+              },
+              "wind": {
+                "speed": 2
+              }
+            }
+          },
+          "output": {
+            "temperature_c": 24,
+            "humidity_percent": 61,
+            "wind_mps": 2
+          }
+        }
+      ]
+    }
+  }
+}

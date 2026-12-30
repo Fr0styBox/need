@@ -1,0 +1,45 @@
+{
+  "$schema": "../schema/need.schema.json",
+  "version": 1,
+  "title": "Send a text message to a phone",
+  "effect": "write",
+  "input": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Phone number in international form, such as +919876543210, or a name from aliases.contacts",
+        "x-alias": "contacts"
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Sender number or name"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The message"
+      }
+    },
+    "required": [
+      "to",
+      "from",
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The provider's message id"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  }
+}

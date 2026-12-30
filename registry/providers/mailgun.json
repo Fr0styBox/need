@@ -1,0 +1,82 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Mailgun",
+  "docs": "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages",
+  "secrets": {
+    "MAILGUN_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "settings": {
+    "domain": {
+      "description": "Your sending domain",
+      "required": true
+    },
+    "baseUrl": {
+      "description": "Use https://api.eu.mailgun.net for the EU region",
+      "default": "https://api.mailgun.net",
+      "url": true
+    }
+  },
+  "implements": {
+    "email.send": {
+      "request": {
+        "url": "{{settings.baseUrl}}/v3/{{settings.domain}}/messages",
+        "form": {
+          "from": "{{input.from}}",
+          "to": "{{input.to}}",
+          "cc": "{{input.cc}}",
+          "h:Reply-To": "{{input.reply_to}}",
+          "subject": "{{input.subject}}",
+          "text": "{{input.text}}",
+          "html": "{{input.html}}"
+        },
+        "basic": {
+          "user": "api",
+          "password": "{{secret.MAILGUN_API_KEY}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "id": "{{body.id}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "domain": "mg.example.com"
+          },
+          "input": {
+            "from": "Asha <asha@example.com>",
+            "to": "ravi@example.com",
+            "subject": "Hi",
+            "text": "Hello"
+          },
+          "request": {
+            "url": "https://api.mailgun.net/v3/mg.example.com/messages",
+            "form": {
+              "from": "Asha <asha@example.com>",
+              "to": "ravi@example.com",
+              "subject": "Hi",
+              "text": "Hello"
+            },
+            "headers": {
+              "authorization": "Basic YXBpOlRFU1RfTUFJTEdVTl9BUElfS0VZ"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "id": "<g1>",
+              "message": "Queued."
+            }
+          },
+          "output": {
+            "id": "<g1>"
+          }
+        }
+      ]
+    }
+  }
+}

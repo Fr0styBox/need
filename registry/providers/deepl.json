@@ -1,0 +1,76 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "DeepL",
+  "docs": "https://developers.deepl.com/api-reference/translate",
+  "checked": {
+    "docs": "2026-12-30"
+  },
+  "secrets": {
+    "DEEPL_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "settings": {
+    "baseUrl": {
+      "description": "Use https://api.deepl.com for a paid plan",
+      "default": "https://api-free.deepl.com",
+      "url": true
+    }
+  },
+  "implements": {
+    "text.translate": {
+      "request": {
+        "url": "{{settings.baseUrl}}/v2/translate",
+        "headers": {
+          "authorization": "DeepL-Auth-Key {{secret.DEEPL_API_KEY}}"
+        },
+        "json": {
+          "text": [
+            "{{input.text}}"
+          ],
+          "target_lang": "{{input.to | upper}}",
+          "source_lang": "{{input.from | upper}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "text": "{{body.translations.0.text}}",
+        "detected": "{{body.translations.0.detected_source_language | lower}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "text": "Hello",
+            "to": "de"
+          },
+          "request": {
+            "url": "https://api-free.deepl.com/v2/translate",
+            "json": {
+              "text": [
+                "Hello"
+              ],
+              "target_lang": "DE"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "translations": [
+                {
+                  "detected_source_language": "EN",
+                  "text": "Hallo"
+                }
+              ]
+            }
+          },
+          "output": {
+            "text": "Hallo",
+            "detected": "en"
+          }
+        }
+      ]
+    }
+  }
+}

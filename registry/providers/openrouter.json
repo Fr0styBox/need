@@ -1,0 +1,115 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "OpenRouter",
+  "docs": "https://openrouter.ai/docs/api-reference/chat-completion",
+  "hosts": [
+    "openrouter.ai"
+  ],
+  "secrets": {
+    "OPENROUTER_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "settings": {
+    "model": {
+      "description": "Model to use when a call names none"
+    }
+  },
+  "implements": {
+    "text.generate": {
+      "request": {
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "headers": {
+          "authorization": "Bearer {{secret.OPENROUTER_API_KEY}}"
+        },
+        "json": {
+          "model": {
+            "$first": [
+              "{{input.model}}",
+              "{{settings.model}}"
+            ]
+          },
+          "messages": [
+            {
+              "$if": "input.system",
+              "role": "system",
+              "content": "{{input.system}}"
+            },
+            {
+              "role": "user",
+              "content": "{{input.prompt}}"
+            }
+          ],
+          "max_tokens": "{{input.max_tokens}}"
+        }
+      },
+      "errors": {
+        "message": {
+          "$first": [
+            "{{body.error.message}}",
+            "{{body.message}}"
+          ]
+        }
+      },
+      "output": {
+        "text": "{{body.choices.0.message.content}}",
+        "model": "{{body.model}}",
+        "input_tokens": "{{body.usage.prompt_tokens}}",
+        "output_tokens": "{{body.usage.completion_tokens}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "model": "m1"
+          },
+          "input": {
+            "prompt": "Hi",
+            "system": "Be brief",
+            "max_tokens": 50
+          },
+          "request": {
+            "url": "https://openrouter.ai/api/v1/chat/completions",
+            "json": {
+              "model": "m1",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "Be brief"
+                },
+                {
+                  "role": "user",
+                  "content": "Hi"
+                }
+              ],
+              "max_tokens": 50
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "model": "m1",
+              "choices": [
+                {
+                  "message": {
+                    "role": "assistant",
+                    "content": "Hello"
+                  }
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 9,
+                "completion_tokens": 2
+              }
+            }
+          },
+          "output": {
+            "text": "Hello",
+            "model": "m1",
+            "input_tokens": 9,
+            "output_tokens": 2
+          }
+        }
+      ]
+    }
+  }
+}

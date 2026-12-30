@@ -1,0 +1,69 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Discord webhook",
+  "docs": "https://docs.discord.com/developers/resources/webhook",
+  "checked": {
+    "docs": "2026-12-30"
+  },
+  "hosts": [
+    "discord.com"
+  ],
+  "secrets": {
+    "DISCORD_WEBHOOK_URL": {
+      "description": "The webhook address. It posts to one fixed channel"
+    }
+  },
+  "implements": {
+    "message.send": {
+      "ignores": [
+        "to"
+      ],
+      "request": {
+        "url": "{{secret.DISCORD_WEBHOOK_URL}}",
+        "query": {
+          "wait": "true"
+        },
+        "json": {
+          "content": "{{input.text}}",
+          "allowed_mentions": {
+            "parse": []
+          }
+        }
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "id": "{{body.id}}"
+      },
+      "tests": [
+        {
+          "secrets": {
+            "DISCORD_WEBHOOK_URL": "https://discord.com/api/webhooks/1/abc"
+          },
+          "input": {
+            "text": "Hi @everyone"
+          },
+          "request": {
+            "url": "https://discord.com/api/webhooks/1/abc?wait=true",
+            "json": {
+              "content": "Hi @everyone",
+              "allowed_mentions": {
+                "parse": []
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "id": "99"
+            }
+          },
+          "output": {
+            "id": "99"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Slack",
+  "docs": "https://api.slack.com/methods/chat.postMessage",
+  "hosts": [
+    "slack.com"
+  ],
+  "secrets": {
+    "SLACK_BOT_TOKEN": {
+      "description": "Bot token with the chat:write scope"
+    }
+  },
+  "implements": {
+    "message.send": {
+      "requires": [
+        "to"
+      ],
+      "request": {
+        "url": "https://slack.com/api/chat.postMessage",
+        "headers": {
+          "authorization": "Bearer {{secret.SLACK_BOT_TOKEN}}"
+        },
+        "json": {
+          "channel": "{{input.to}}",
+          "text": "{{input.text}}"
+        }
+      },
+      "success": {
+        "path": "body.ok",
+        "equals": true
+      },
+      "errors": {
+        "code": "body.error",
+        "message": "{{body.error}}",
+        "map": {
+          "invalid_auth": "auth_failed",
+          "not_authed": "auth_failed",
+          "token_revoked": "auth_failed",
+          "missing_scope": "auth_failed",
+          "ratelimited": "rate_limited",
+          "internal_error": "provider_error",
+          "fatal_error": "provider_error"
+        }
+      },
+      "output": {
+        "id": "{{body.ts}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "to": "C1",
+            "text": "Order ready"
+          },
+          "request": {
+            "url": "https://slack.com/api/chat.postMessage",
+            "json": {
+              "channel": "C1",
+              "text": "Order ready"
+            },
+            "headers": {
+              "authorization": "Bearer TEST_SLACK_BOT_TOKEN"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "ok": true,
+              "ts": "1503435956.000247"
+            }
+          },
+          "output": {
+            "id": "1503435956.000247"
+          }
+        },
+        {
+          "input": {
+            "to": "C1",
+            "text": "x"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "ok": false,
+              "error": "invalid_auth"
+            }
+          },
+          "error": "auth_failed"
+        },
+        {
+          "input": {
+            "to": "C9",
+            "text": "x"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "ok": false,
+              "error": "channel_not_found"
+            }
+          },
+          "error": "rejected"
+        }
+      ]
+    }
+  }
+}

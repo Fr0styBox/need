@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Stripe",
+  "docs": "https://docs.stripe.com/api/checkout/sessions/create",
+  "checked": {
+    "docs": "2026-12-30"
+  },
+  "hosts": [
+    "api.stripe.com"
+  ],
+  "secrets": {
+    "STRIPE_SECRET_KEY": {
+      "description": "Secret key. Start with a test key: sk_test_..."
+    }
+  },
+  "implements": {
+    "payment.link": {
+      "requires": [
+        "return_url"
+      ],
+      "idempotencyHeader": "Idempotency-Key",
+      "request": {
+        "url": "https://api.stripe.com/v1/checkout/sessions",
+        "headers": {
+          "authorization": "Bearer {{secret.STRIPE_SECRET_KEY}}"
+        },
+        "form": {
+          "mode": "payment",
+          "success_url": "{{input.return_url}}",
+          "customer_email": "{{input.email}}",
+          "client_reference_id": "{{input.reference}}",
+          "line_items[0][quantity]": "1",
+          "line_items[0][price_data][currency]": "{{input.currency | lower}}",
+          "line_items[0][price_data][unit_amount]": "{{input.amount}}",
+          "line_items[0][price_data][product_data][name]": "{{input.description}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.error.message}}"
+      },
+      "output": {
+        "id": "{{body.id}}",
+        "url": "{{body.url}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "amount": 50000,
+            "currency": "INR",
+            "description": "Order 12",
+            "email": "ravi@example.com",
+            "return_url": "https://shop.example.com/done",
+            "reference": "ord-12"
+          },
+          "request": {
+            "url": "https://api.stripe.com/v1/checkout/sessions",
+            "form": {
+              "mode": "payment",
+              "success_url": "https://shop.example.com/done",
+              "customer_email": "ravi@example.com",
+              "client_reference_id": "ord-12",
+              "line_items[0][quantity]": "1",
+              "line_items[0][price_data][currency]": "inr",
+              "line_items[0][price_data][unit_amount]": "50000",
+              "line_items[0][price_data][product_data][name]": "Order 12"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "id": "cs_test_1",
+              "url": "https://checkout.stripe.com/c/pay/cs_test_1"
+            }
+          },
+          "output": {
+            "id": "cs_test_1",
+            "url": "https://checkout.stripe.com/c/pay/cs_test_1"
+          }
+        },
+        {
+          "input": {
+            "amount": 50000,
+            "currency": "INR",
+            "description": "Order 12",
+            "email": "ravi@example.com",
+            "return_url": "https://shop.example.com/done",
+            "reference": "ord-12"
+          },
+          "response": {
+            "status": 401,
+            "json": {
+              "error": {
+                "message": "Invalid API Key"
+              }
+            }
+          },
+          "error": "auth_failed"
+        }
+      ]
+    }
+  }
+}

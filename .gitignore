@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+*.pyc
+dist/
+.env
+.need/
+*.pem
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.tgz

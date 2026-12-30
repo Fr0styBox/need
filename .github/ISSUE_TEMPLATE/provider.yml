@@ -1,0 +1,13 @@
+name: Request a provider
+description: Ask for a service that Need does not cover yet
+labels: [provider]
+body:
+  - type: input
+    attributes: { label: Service }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Which need, placeholder: email.send }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Link to its API documentation }
+    validations: { required: true }

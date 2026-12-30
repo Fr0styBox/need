@@ -1,0 +1,20 @@
+{
+  "name": "needkit",
+  "version": "1.0.0-rc.1",
+  "description": "Ask for a result, not an API. One call for messages, email, payments, AI and more, with safe failover.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./src/index.js" },
+    "./core": { "types": "./index.d.ts", "default": "./src/core.js" },
+    "./registry.json": "./registry.json"
+  },
+  "bin": { "need": "bin/need.js", "needkit": "bin/need.js" },
+  "files": ["src", "bin", "index.d.ts", "registry.json"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "keywords": ["api", "mcp", "integration", "failover", "agents", "email", "payments", "llm"],
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/uniqueopensource/need.git", "directory": "packages/js" }
+}

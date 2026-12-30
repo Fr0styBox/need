@@ -1,0 +1,43 @@
+{
+  "$schema": "../schema/need.schema.json",
+  "version": 1,
+  "title": "Send a push notification to your own devices",
+  "effect": "write",
+  "input": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Short title"
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The notification"
+      },
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Page to open",
+        "pattern": "^https?://"
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The provider's id"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "needkit"
+version = "1.0.0rc1"
+description = "Ask for a result, not an API. One call for messages, email, payments, AI and more, with safe failover."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["api", "mcp", "integration", "failover", "agents", "email", "payments", "llm"]
+classifiers = ["Programming Language :: Python :: 3", "Typing :: Typed"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/uniqueopensource/need"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "mypy>=1.10", "ruff>=0.6", "cryptography>=42"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/needkit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.ruff]
+line-length = 220

@@ -1,0 +1,92 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Brevo",
+  "docs": "https://developers.brevo.com/reference/sendtransacemail",
+  "hosts": [
+    "api.brevo.com"
+  ],
+  "secrets": {
+    "BREVO_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "implements": {
+    "email.send": {
+      "request": {
+        "url": "https://api.brevo.com/v3/smtp/email",
+        "headers": {
+          "api-key": "{{secret.BREVO_API_KEY}}"
+        },
+        "json": {
+          "sender": {
+            "email": "{{input.from | addr_email}}",
+            "name": "{{input.from | addr_name}}"
+          },
+          "to": {
+            "$each": "input.to",
+            "$as": {
+              "email": "{{item | addr_email}}",
+              "name": "{{item | addr_name}}"
+            }
+          },
+          "cc": {
+            "$each": "input.cc",
+            "$as": {
+              "email": "{{item | addr_email}}",
+              "name": "{{item | addr_name}}"
+            }
+          },
+          "replyTo": {
+            "$if": "input.reply_to",
+            "email": "{{input.reply_to | addr_email}}",
+            "name": "{{input.reply_to | addr_name}}"
+          },
+          "subject": "{{input.subject}}",
+          "textContent": "{{input.text}}",
+          "htmlContent": "{{input.html}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.message}}"
+      },
+      "output": {
+        "id": "{{body.messageId}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "from": "Asha <asha@example.com>",
+            "to": "ravi@example.com",
+            "subject": "Hi",
+            "text": "Hello"
+          },
+          "request": {
+            "url": "https://api.brevo.com/v3/smtp/email",
+            "json": {
+              "sender": {
+                "email": "asha@example.com",
+                "name": "Asha"
+              },
+              "to": [
+                {
+                  "email": "ravi@example.com"
+                }
+              ],
+              "subject": "Hi",
+              "textContent": "Hello"
+            }
+          },
+          "response": {
+            "status": 201,
+            "json": {
+              "messageId": "<b1>"
+            }
+          },
+          "output": {
+            "id": "<b1>"
+          }
+        }
+      ]
+    }
+  }
+}

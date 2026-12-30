@@ -1,0 +1,48 @@
+{
+  "$schema": "../schema/need.schema.json",
+  "version": 1,
+  "title": "Translate text",
+  "effect": "read",
+  "input": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Text to translate"
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Target language code, such as hi or en-US",
+        "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+      },
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Source language code. Left out: detect it",
+        "pattern": "^[A-Za-z]{2,3}$"
+      }
+    },
+    "required": [
+      "text",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "detected": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../schema/need.schema.json",
+  "version": 1,
+  "title": "Open an issue or ticket",
+  "effect": "write",
+  "input": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Project, such as owner/repo, or a name from aliases.projects",
+        "x-alias": "projects"
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Issue title"
+      },
+      "body": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Details"
+      },
+      "labels": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1,
+        "x-coerce": "array",
+        "description": "Labels"
+      }
+    },
+    "required": [
+      "project",
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  }
+}

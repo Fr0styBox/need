@@ -1,0 +1,95 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Brave Search",
+  "docs": "https://api-dashboard.search.brave.com/app/documentation/web-search/get-started",
+  "hosts": [
+    "api.search.brave.com"
+  ],
+  "secrets": {
+    "BRAVE_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "implements": {
+    "web.search": {
+      "request": {
+        "method": "GET",
+        "url": "https://api.search.brave.com/res/v1/web/search",
+        "headers": {
+          "x-subscription-token": "{{secret.BRAVE_API_KEY}}"
+        },
+        "query": {
+          "q": "{{input.query}}",
+          "count": "{{input.limit | default:10}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.error.detail}}"
+      },
+      "output": {
+        "results": {
+          "$first": [
+            {
+              "$each": "body.web.results",
+              "$as": {
+                "title": "{{item.title}}",
+                "url": "{{item.url}}",
+                "snippet": "{{item.description}}"
+              }
+            },
+            []
+          ]
+        }
+      },
+      "tests": [
+        {
+          "input": {
+            "query": "a b",
+            "limit": 1
+          },
+          "request": {
+            "method": "GET",
+            "url": "https://api.search.brave.com/res/v1/web/search?q=a+b&count=1"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "web": {
+                "results": [
+                  {
+                    "title": "T",
+                    "url": "https://e.com",
+                    "description": "S"
+                  }
+                ]
+              }
+            }
+          },
+          "output": {
+            "results": [
+              {
+                "title": "T",
+                "url": "https://e.com",
+                "snippet": "S"
+              }
+            ]
+          }
+        },
+        {
+          "input": {
+            "query": "zzzz"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "type": "search"
+            }
+          },
+          "output": {
+            "results": []
+          }
+        }
+      ]
+    }
+  }
+}

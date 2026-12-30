@@ -1,0 +1,58 @@
+{
+  "$schema": "../schema/need.schema.json",
+  "version": 1,
+  "title": "Write text with an AI model",
+  "effect": "read",
+  "timeoutMs": 120000,
+  "input": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What to ask"
+      },
+      "system": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Instructions for the model"
+      },
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Model name, or a name from aliases.models in need.json",
+        "x-alias": "models"
+      },
+      "max_tokens": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Longest answer, in tokens"
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string"
+      },
+      "model": {
+        "type": "string"
+      },
+      "input_tokens": {
+        "type": "integer"
+      },
+      "output_tokens": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  }
+}

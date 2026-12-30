@@ -1,0 +1,65 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Pushover",
+  "docs": "https://pushover.net/api",
+  "hosts": [
+    "api.pushover.net"
+  ],
+  "secrets": {
+    "PUSHOVER_APP_TOKEN": {
+      "description": "Application token"
+    },
+    "PUSHOVER_USER_KEY": {
+      "description": "User or group key"
+    }
+  },
+  "implements": {
+    "push.send": {
+      "request": {
+        "url": "https://api.pushover.net/1/messages.json",
+        "json": {
+          "token": "{{secret.PUSHOVER_APP_TOKEN}}",
+          "user": "{{secret.PUSHOVER_USER_KEY}}",
+          "title": "{{input.title}}",
+          "message": "{{input.text}}",
+          "url": "{{input.url}}"
+        }
+      },
+      "success": {
+        "path": "body.status",
+        "equals": 1
+      },
+      "errors": {
+        "message": "{{body.errors.0}}"
+      },
+      "output": {
+        "id": "{{body.request}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "text": "Done"
+          },
+          "request": {
+            "url": "https://api.pushover.net/1/messages.json",
+            "json": {
+              "token": "TEST_PUSHOVER_APP_TOKEN",
+              "user": "TEST_PUSHOVER_USER_KEY",
+              "message": "Done"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "status": 1,
+              "request": "r1"
+            }
+          },
+          "output": {
+            "id": "r1"
+          }
+        }
+      ]
+    }
+  }
+}

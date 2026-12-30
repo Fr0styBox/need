@@ -1,0 +1,73 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "ExchangeRate-API (open access)",
+  "docs": "https://www.exchangerate-api.com/docs/free",
+  "checked": {
+    "live": "2026-12-29"
+  },
+  "hosts": [
+    "open.er-api.com"
+  ],
+  "implements": {
+    "currency.rate": {
+      "request": {
+        "method": "GET",
+        "url": "https://open.er-api.com/v6/latest/{{input.from}}"
+      },
+      "success": {
+        "path": "body.result",
+        "equals": "success"
+      },
+      "errors": {
+        "message": "{{body.error-type}}"
+      },
+      "output": {
+        "rate": "{{body.rates | get:input.to}}",
+        "date": "{{body.time_last_update_utc}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "from": "USD",
+            "to": "INR"
+          },
+          "request": {
+            "method": "GET",
+            "url": "https://open.er-api.com/v6/latest/USD"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "result": "success",
+              "time_last_update_utc": "Tue, 29 Dec 2026 00:00:01 +0000",
+              "rates": {
+                "USD": 1,
+                "INR": 90.2
+              }
+            }
+          },
+          "output": {
+            "rate": 90.2,
+            "date": "Tue, 29 Dec 2026 00:00:01 +0000"
+          }
+        },
+        {
+          "input": {
+            "from": "USD",
+            "to": "XXX"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "result": "success",
+              "rates": {
+                "USD": 1
+              }
+            }
+          },
+          "error": "bad_output"
+        }
+      ]
+    }
+  }
+}

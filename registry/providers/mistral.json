@@ -1,0 +1,198 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Mistral",
+  "docs": "https://docs.mistral.ai/api/",
+  "hosts": [
+    "api.mistral.ai"
+  ],
+  "secrets": {
+    "MISTRAL_API_KEY": {
+      "description": "API key"
+    }
+  },
+  "settings": {
+    "model": {
+      "description": "Model to use when a call names none"
+    },
+    "embedModel": {
+      "description": "Embedding model to use when a call names none"
+    }
+  },
+  "implements": {
+    "text.generate": {
+      "request": {
+        "url": "https://api.mistral.ai/v1/chat/completions",
+        "headers": {
+          "authorization": "Bearer {{secret.MISTRAL_API_KEY}}"
+        },
+        "json": {
+          "model": {
+            "$first": [
+              "{{input.model}}",
+              "{{settings.model}}"
+            ]
+          },
+          "messages": [
+            {
+              "$if": "input.system",
+              "role": "system",
+              "content": "{{input.system}}"
+            },
+            {
+              "role": "user",
+              "content": "{{input.prompt}}"
+            }
+          ],
+          "max_tokens": "{{input.max_tokens}}"
+        }
+      },
+      "errors": {
+        "message": {
+          "$first": [
+            "{{body.error.message}}",
+            "{{body.message}}"
+          ]
+        }
+      },
+      "output": {
+        "text": "{{body.choices.0.message.content}}",
+        "model": "{{body.model}}",
+        "input_tokens": "{{body.usage.prompt_tokens}}",
+        "output_tokens": "{{body.usage.completion_tokens}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "model": "m1"
+          },
+          "input": {
+            "prompt": "Hi",
+            "system": "Be brief",
+            "max_tokens": 50
+          },
+          "request": {
+            "url": "https://api.mistral.ai/v1/chat/completions",
+            "json": {
+              "model": "m1",
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "Be brief"
+                },
+                {
+                  "role": "user",
+                  "content": "Hi"
+                }
+              ],
+              "max_tokens": 50
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "model": "m1",
+              "choices": [
+                {
+                  "message": {
+                    "role": "assistant",
+                    "content": "Hello"
+                  }
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 9,
+                "completion_tokens": 2
+              }
+            }
+          },
+          "output": {
+            "text": "Hello",
+            "model": "m1",
+            "input_tokens": 9,
+            "output_tokens": 2
+          }
+        }
+      ]
+    },
+    "text.embed": {
+      "request": {
+        "url": "https://api.mistral.ai/v1/embeddings",
+        "headers": {
+          "authorization": "Bearer {{secret.MISTRAL_API_KEY}}"
+        },
+        "json": {
+          "model": {
+            "$first": [
+              "{{input.model}}",
+              "{{settings.embedModel}}"
+            ]
+          },
+          "input": "{{input.texts}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.error.message}}"
+      },
+      "output": {
+        "vectors": {
+          "$each": "body.data",
+          "$as": "{{item.embedding}}"
+        }
+      },
+      "tests": [
+        {
+          "settings": {
+            "embedModel": "e1"
+          },
+          "input": {
+            "texts": [
+              "a",
+              "b"
+            ]
+          },
+          "request": {
+            "url": "https://api.mistral.ai/v1/embeddings",
+            "json": {
+              "model": "e1",
+              "input": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "data": [
+                {
+                  "embedding": [
+                    0.1,
+                    0.2
+                  ]
+                },
+                {
+                  "embedding": [
+                    0.3,
+                    0.4
+                  ]
+                }
+              ]
+            }
+          },
+          "output": {
+            "vectors": [
+              [
+                0.1,
+                0.2
+              ],
+              [
+                0.3,
+                0.4
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

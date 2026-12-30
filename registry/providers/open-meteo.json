@@ -1,0 +1,105 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Open-Meteo",
+  "docs": "https://open-meteo.com/en/docs",
+  "hosts": [
+    "api.open-meteo.com",
+    "geocoding-api.open-meteo.com"
+  ],
+  "implements": {
+    "weather.now": {
+      "request": {
+        "method": "GET",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "query": {
+          "latitude": "{{input.latitude}}",
+          "longitude": "{{input.longitude}}",
+          "current": "temperature_2m,relative_humidity_2m,wind_speed_10m",
+          "wind_speed_unit": "ms"
+        }
+      },
+      "errors": {
+        "message": "{{body.reason}}"
+      },
+      "output": {
+        "temperature_c": "{{body.current.temperature_2m}}",
+        "humidity_percent": "{{body.current.relative_humidity_2m}}",
+        "wind_mps": "{{body.current.wind_speed_10m}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "latitude": 17.38,
+            "longitude": 78.48
+          },
+          "request": {
+            "method": "GET",
+            "url": "https://api.open-meteo.com/v1/forecast?latitude=17.38&longitude=78.48&current=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m&wind_speed_unit=ms"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "current": {
+                "temperature_2m": 24.5,
+                "relative_humidity_2m": 60,
+                "wind_speed_10m": 2.1
+              }
+            }
+          },
+          "output": {
+            "temperature_c": 24.5,
+            "humidity_percent": 60,
+            "wind_mps": 2.1
+          }
+        }
+      ]
+    },
+    "place.find": {
+      "request": {
+        "method": "GET",
+        "url": "https://geocoding-api.open-meteo.com/v1/search",
+        "query": {
+          "name": "{{input.query}}",
+          "count": "1",
+          "format": "json"
+        }
+      },
+      "errors": {
+        "message": "{{body.reason}}"
+      },
+      "output": {
+        "name": "{{body.results.0.name}}",
+        "latitude": "{{body.results.0.latitude}}",
+        "longitude": "{{body.results.0.longitude}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "query": "Hyderabad"
+          },
+          "request": {
+            "method": "GET",
+            "url": "https://geocoding-api.open-meteo.com/v1/search?name=Hyderabad&count=1&format=json"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "results": [
+                {
+                  "name": "Hyderabad",
+                  "latitude": 17.38405,
+                  "longitude": 78.45636
+                }
+              ]
+            }
+          },
+          "output": {
+            "name": "Hyderabad",
+            "latitude": 17.38405,
+            "longitude": 78.45636
+          }
+        }
+      ]
+    }
+  }
+}

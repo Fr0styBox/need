@@ -1,0 +1,44 @@
+{
+  "$schema": "../schema/need.schema.json",
+  "version": 1,
+  "title": "Get an exchange rate",
+  "effect": "read",
+  "input": {
+    "type": "object",
+    "properties": {
+      "from": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Currency to convert from",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "to": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Currency to convert to",
+        "pattern": "^[A-Z]{3}$"
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "rate": {
+        "type": "number",
+        "minimum": 0
+      },
+      "date": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "rate"
+    ],
+    "additionalProperties": false
+  }
+}

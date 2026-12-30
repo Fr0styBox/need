@@ -1,0 +1,72 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "SearXNG (your own server)",
+  "docs": "https://docs.searxng.org/dev/search_api.html",
+  "settings": {
+    "baseUrl": {
+      "description": "Your SearXNG server, with the JSON format turned on",
+      "required": true,
+      "url": true
+    }
+  },
+  "implements": {
+    "web.search": {
+      "ignores": [
+        "limit"
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{settings.baseUrl}}/search",
+        "query": {
+          "q": "{{input.query}}",
+          "format": "json"
+        }
+      },
+      "output": {
+        "results": {
+          "$each": "body.results",
+          "$as": {
+            "title": "{{item.title}}",
+            "url": "{{item.url}}",
+            "snippet": "{{item.content}}"
+          }
+        }
+      },
+      "tests": [
+        {
+          "settings": {
+            "baseUrl": "http://localhost:8080"
+          },
+          "input": {
+            "query": "a"
+          },
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:8080/search?q=a&format=json"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "results": [
+                {
+                  "title": "T",
+                  "url": "https://e.com",
+                  "content": "S"
+                }
+              ]
+            }
+          },
+          "output": {
+            "results": [
+              {
+                "title": "T",
+                "url": "https://e.com",
+                "snippet": "S"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

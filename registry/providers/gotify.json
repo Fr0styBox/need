@@ -1,0 +1,65 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Gotify",
+  "docs": "https://gotify.net/docs/pushmsg",
+  "secrets": {
+    "GOTIFY_APP_TOKEN": {
+      "description": "Application token"
+    }
+  },
+  "settings": {
+    "baseUrl": {
+      "description": "Your Gotify server",
+      "required": true,
+      "url": true
+    }
+  },
+  "implements": {
+    "push.send": {
+      "ignores": [
+        "url"
+      ],
+      "request": {
+        "url": "{{settings.baseUrl}}/message",
+        "headers": {
+          "x-gotify-key": "{{secret.GOTIFY_APP_TOKEN}}"
+        },
+        "json": {
+          "title": "{{input.title}}",
+          "message": "{{input.text}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.errorDescription}}"
+      },
+      "output": {
+        "id": "{{body.id | string}}"
+      },
+      "tests": [
+        {
+          "settings": {
+            "baseUrl": "https://push.example.com"
+          },
+          "input": {
+            "text": "Done"
+          },
+          "request": {
+            "url": "https://push.example.com/message",
+            "json": {
+              "message": "Done"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "id": 25
+            }
+          },
+          "output": {
+            "id": "25"
+          }
+        }
+      ]
+    }
+  }
+}

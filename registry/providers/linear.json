@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Linear",
+  "docs": "https://linear.app/developers/graphql",
+  "hosts": [
+    "api.linear.app"
+  ],
+  "secrets": {
+    "LINEAR_API_KEY": {
+      "description": "Personal API key"
+    }
+  },
+  "implements": {
+    "issue.create": {
+      "ignores": [
+        "labels"
+      ],
+      "request": {
+        "url": "https://api.linear.app/graphql",
+        "headers": {
+          "authorization": "{{secret.LINEAR_API_KEY}}"
+        },
+        "json": {
+          "query": "mutation Need($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { identifier url } } }",
+          "variables": {
+            "input": {
+              "teamId": "{{input.project}}",
+              "title": "{{input.title}}",
+              "description": "{{input.body}}"
+            }
+          }
+        }
+      },
+      "success": {
+        "path": "body.data.issueCreate.success",
+        "equals": true
+      },
+      "errors": {
+        "message": "{{body.errors.0.message}}"
+      },
+      "output": {
+        "id": "{{body.data.issueCreate.issue.identifier}}",
+        "url": "{{body.data.issueCreate.issue.url}}"
+      },
+      "tests": [
+        {
+          "input": {
+            "project": "team-1",
+            "title": "Bug"
+          },
+          "request": {
+            "url": "https://api.linear.app/graphql",
+            "json": {
+              "query": "mutation Need($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { identifier url } } }",
+              "variables": {
+                "input": {
+                  "teamId": "team-1",
+                  "title": "Bug"
+                }
+              }
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "data": {
+                "issueCreate": {
+                  "success": true,
+                  "issue": {
+                    "identifier": "SHOP-1",
+                    "url": "https://linear.app/i/SHOP-1"
+                  }
+                }
+              }
+            }
+          },
+          "output": {
+            "id": "SHOP-1",
+            "url": "https://linear.app/i/SHOP-1"
+          }
+        },
+        {
+          "input": {
+            "project": "x",
+            "title": "Bug"
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "errors": [
+                {
+                  "message": "Entity not found"
+                }
+              ]
+            }
+          },
+          "error": "rejected"
+        }
+      ]
+    }
+  }
+}

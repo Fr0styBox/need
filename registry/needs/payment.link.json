@@ -1,0 +1,73 @@
+{
+  "$schema": "../schema/need.schema.json",
+  "version": 1,
+  "title": "Create a payment page for a customer",
+  "effect": "money",
+  "input": {
+    "type": "object",
+    "properties": {
+      "amount": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Amount in the smallest unit: 50000 means 500.00 INR"
+      },
+      "currency": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Three-letter currency code, such as INR",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What the customer is paying for",
+        "maxLength": 500
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Customer email",
+        "pattern": "^[^@\\s]+@[^@\\s]+$"
+      },
+      "return_url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Page to show after payment",
+        "pattern": "^https?://"
+      },
+      "reference": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Your own order number",
+        "maxLength": 40
+      }
+    },
+    "required": [
+      "amount",
+      "currency",
+      "description"
+    ],
+    "additionalProperties": false
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The provider's id"
+      },
+      "url": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The payment page",
+        "pattern": "^https://"
+      }
+    },
+    "required": [
+      "id",
+      "url"
+    ],
+    "additionalProperties": false
+  }
+}

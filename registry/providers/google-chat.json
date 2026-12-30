@@ -1,0 +1,57 @@
+{
+  "$schema": "../schema/provider.schema.json",
+  "name": "Google Chat webhook",
+  "docs": "https://developers.google.com/workspace/chat/quickstart/webhooks",
+  "hosts": [
+    "chat.googleapis.com"
+  ],
+  "secrets": {
+    "GOOGLE_CHAT_WEBHOOK_URL": {
+      "description": "The webhook address. It posts to one fixed space"
+    }
+  },
+  "implements": {
+    "message.send": {
+      "ignores": [
+        "to"
+      ],
+      "request": {
+        "url": "{{secret.GOOGLE_CHAT_WEBHOOK_URL}}",
+        "json": {
+          "text": "{{input.text}}"
+        }
+      },
+      "errors": {
+        "message": "{{body.error.message}}"
+      },
+      "output": {
+        "id": "{{body.name}}"
+      },
+      "tests": [
+        {
+          "secrets": {
+            "GOOGLE_CHAT_WEBHOOK_URL": "https://chat.googleapis.com/v1/spaces/S/messages?key=k&token=t"
+          },
+          "input": {
+            "text": "Hi"
+          },
+          "request": {
+            "url": "https://chat.googleapis.com/v1/spaces/S/messages?key=k&token=t",
+            "json": {
+              "text": "Hi"
+            }
+          },
+          "response": {
+            "status": 200,
+            "json": {
+              "name": "spaces/S/messages/M"
+            }
+          },
+          "output": {
+            "id": "spaces/S/messages/M"
+          }
+        }
+      ]
+    }
+  }
+}
