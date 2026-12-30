@@ -84,7 +84,7 @@ npx needkit doctor            # shows which keys are missing
 Python is the same:
 
 ```sh
-pip install "needkit @ git+https://github.com/uniqueopensource/need#subdirectory=packages/python"
+pip install needkit
 ```
 
 ```python

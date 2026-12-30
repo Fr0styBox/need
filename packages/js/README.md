@@ -14,7 +14,7 @@ await need("payment.link", { amount: 50000, currency: "INR", description: "Order
 
 You say what you need. A settings file says who does it: Slack or Telegram, Resend or Postmark, Stripe or Razorpay. Changing the provider takes one line in `need.json` and no change in your code.
 
-<img src="docs/demo.svg" alt="Terminal: a message is delivered by the first service, then by the second when the first goes down. An unclear payment is stopped instead of repeated." width="820">
+<img src="https://uniqueopensource.github.io/need/demo.svg" alt="Terminal: a message is delivered by the first service, then by the second when the first goes down. An unclear payment is stopped instead of repeated." width="820">
 
 Try that yourself, with no account and no key:
 
@@ -84,7 +84,7 @@ npx needkit doctor            # shows which keys are missing
 Python is the same:
 
 ```sh
-pip install "needkit @ git+https://github.com/uniqueopensource/need#subdirectory=packages/python"
+pip install needkit
 ```
 
 ```python
@@ -130,7 +130,7 @@ The agent gets one short tool for each job you set up, not hundreds of endpoints
 ✓ = docs checked
 <!-- registry:end -->
 
-Run `npx needkit show <need>` for the inputs. Missing yours? [Add it](CONTRIBUTING.md): one JSON file, usually under 40 lines.
+Run `npx needkit show <need>` for the inputs. Missing yours? [Add it](https://github.com/uniqueopensource/need/blob/main/CONTRIBUTING.md): one JSON file, usually under 40 lines.
 
 You can also put your own files in a folder and add `"registry": { "local": ["./providers"] }` to `need.json`. A provider can be an HTTP or GraphQL API, a tool on an MCP server, or a program on your computer.
 
@@ -140,7 +140,7 @@ This is a release candidate. Please read this part before you rely on it.
 
 - Each provider file holds tests, and both languages must build the same request byte for byte.
 - Those tests use **recorded example replies, not real accounts**. "Docs checked" in the table means that someone compared the file with the provider's current documentation. "Live" means that a real request of the same form worked. So far that is only true for the two currency services.
-- Try a provider with a test key first. If it works, please [add the date](CONTRIBUTING.md#mark-a-provider-as-live).
+- Try a provider with a test key first. If it works, please [add the date](https://github.com/uniqueopensource/need/blob/main/CONTRIBUTING.md#mark-a-provider-as-live).
 
 ## What Need does not do
 
@@ -148,6 +148,6 @@ It does not replace APIs or MCP. It sits on top of them. It covers the common pa
 
 ## More
 
-[How it works](docs/how-it-works.md) · [Provider file format](docs/provider-format.md) · [Settings](docs/settings.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[How it works](https://github.com/uniqueopensource/need/blob/main/docs/how-it-works.md) · [Provider file format](https://github.com/uniqueopensource/need/blob/main/docs/provider-format.md) · [Settings](https://github.com/uniqueopensource/need/blob/main/docs/settings.md) · [Security](https://github.com/uniqueopensource/need/blob/main/SECURITY.md) · [Contributing](https://github.com/uniqueopensource/need/blob/main/CONTRIBUTING.md)
 
 Made by [uniqueoss](https://github.com/uniqueopensource). Apache-2.0.
